@@ -114,6 +114,8 @@ Tồn cuối kỳ:
 - Cảnh báo là mọi mã đang dưới mức tối thiểu tại từng kho, kể cả mã đã thấp từ đầu kỳ.
 - Đơn đã bị từ chối mà gửi lại thì vẫn bị từ chối.
 - Trạng thái, kho hoặc mã lạ: không đổi tồn, ghi lỗi vào `import_log`.
+- Giá phải là số nguyên, dạng số hoặc chuỗi đều được. Giá viết kiểu khác như `"3,290,000"` bị ghi lỗi,
+  không tự đoán.
 - Doanh thu tính theo ngày đặt, không tính đơn bị từ chối, huỷ, hoàn.
 - Thứ tự thời gian chỉ đúng trong một lần nạp; đơn cũ đến ở lần sau được xử lý sau.
 
@@ -146,6 +148,8 @@ Quy tắc giao cho AI ở [CLAUDE.md](CLAUDE.md).
 - Nêu rủi ro đơn gửi trùng chỉ cách nhau 1 phút, và bản trùng của `5800000046` trùng đúng giờ với một đơn
   khác. Kết quả: cả 12 đơn gửi trùng chỉ trừ tồn một lần; đơn cùng giờ là `5800000047` vẫn được nhận.
   Đã thêm test cho hai trường hợp này (E08, E09).
+- Nêu rủi ro file CSV có BOM và TikTok để giá ở dạng chuỗi. Kết quả: đọc đúng đủ 20 mã; giá của cả 153
+  dòng sản phẩm TikTok được đổi sang số, tổng tiền khớp file gốc. Đã thêm test (D05, E10).
 - Tạo và cấu hình GitHub, Supabase, Render; đăng nhập và thử tìm kiếm trên web thật.
 
 **Tổng thời gian thực làm:** _chưa điền_

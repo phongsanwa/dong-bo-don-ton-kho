@@ -129,6 +129,21 @@ class SampleDataTest extends TestCase
         );
     }
 
+    /** TikTok gửi giá dạng chuỗi ("3290000"), Shopee và website gửi dạng số. */
+    public function test_tiktok_text_prices_become_numbers(): void
+    {
+        $lines = collect(json_decode(file_get_contents(database_path('data/don_tiktok.json')), true))->pluck('data.line_items')->flatten(1);
+        $this->assertCount(153, $lines);
+        $this->assertTrue($lines->every(fn ($line) => is_string($line['sale_price'])));
+
+        // Đơn 5800000001: SP005 × 2 giá "3290000" và SP015 × 1 giá "390000".
+        $order = Order::with('items')->where('external_id', '5800000001')->sole();
+        $this->assertSame(6970000, $order->total);
+        $this->assertSame(['SP005' => 3290000, 'SP015' => 390000], $order->items->pluck('price', 'sku')->sortKeys()->all());
+
+        $this->assertSame(0, DB::table('order_items as i')->join('products as p', 'p.sku', '=', 'i.sku')->whereColumn('i.price', '<>', 'p.price')->count());
+    }
+
     public function test_alerts(): void
     {
         $this->assertSame(

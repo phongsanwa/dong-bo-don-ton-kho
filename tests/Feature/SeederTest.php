@@ -24,6 +24,19 @@ class SeederTest extends TestCase
         $this->assertDatabaseHas('inventory', ['sku' => 'SP011', 'warehouse' => 'HN', 'qty' => 3, 'min_qty' => 10]);
     }
 
+    public function test_bom_in_csv_files_does_not_break_the_first_column(): void
+    {
+        foreach (['san_pham.csv', 'ton_kho_dau_ky.csv'] as $file) {
+            $this->assertStringStartsWith("\xEF\xBB\xBFma_sp,", file_get_contents(database_path("data/{$file}")), $file);
+        }
+
+        $this->seed(InitialStockSeeder::class);
+
+        $expected = array_map(fn ($n) => sprintf('SP%03d', $n), range(1, 20));
+        $this->assertSame($expected, DB::table('products')->orderBy('sku')->pluck('sku')->all());
+        $this->assertSame($expected, DB::table('inventory')->distinct()->orderBy('sku')->pluck('sku')->all());
+    }
+
     public function test_seeding_again_keeps_current_stock(): void
     {
         $this->seed(InitialStockSeeder::class);

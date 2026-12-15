@@ -7,7 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
-| Lần chạy mới nhất (16/12/2026) | 130 test: **130 đạt**, thêm E06 đến E09 |
+| Lần chạy mới nhất (16/12/2026) | 132 test: **132 đạt**, thêm E06 đến E10 và D05 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -89,7 +89,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | C06 | Một file hỏng hoặc sai cấu trúc | Không xử lý đơn nào | |
 | C07 | File rỗng | Chạy bình thường | |
 
-### 2.4. Nạp tồn đầu kỳ: `SeederTest` (4 test)
+### 2.4. Nạp tồn đầu kỳ: `SeederTest` (5 test)
 
 | Mã | Case | Kết quả mong đợi |
 |---|---|---|
@@ -97,8 +97,9 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | D02 | Nạp lại khi tồn đã thay đổi | Giữ tồn hiện tại |
 | D03 | Tạo tài khoản demo hai lần | Một tài khoản, mật khẩu được băm |
 | D04 | Không cấu hình tài khoản demo | Không tạo tài khoản |
+| D05 | Hai file CSV có BOM ở đầu | Cột `ma_sp` đọc đúng, đủ SP001 đến SP020 |
 
-### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (9 test)
+### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (10 test)
 
 | Mã | Case | Kết quả mong đợi |
 |---|---|---|
@@ -111,6 +112,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | E07 | Huỷ/hoàn 5 đơn đã bị từ chối: `WEB-0008`, `5800000042`, `5800000061`, `261200075SPX`, `261200093SPX` | Vẫn là đơn bị từ chối, không cộng tồn |
 | E08 | 12 đơn gửi trùng, cách nhau từ 1 phút (`261200026SPX`) đến 30 phút (`WEB-0002`) | Mỗi đơn chỉ trừ tồn một lần |
 | E09 | Bản trùng của `5800000046` đến cùng lúc với đơn `5800000047` (17:10) | Bỏ qua bản trùng, vẫn nhận đơn kia |
+| E10 | TikTok gửi giá dạng chuỗi, cả 153 dòng sản phẩm | Đổi sang số, tổng tiền đúng, giá khớp bảng giá |
 
 Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải đáp án của công ty.
 
