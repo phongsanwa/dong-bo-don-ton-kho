@@ -3,6 +3,9 @@
 Nạp đơn từ Shopee, TikTok Shop và website, trừ/cộng tồn ở 2 kho Hà Nội và
 Hồ Chí Minh, xem kết quả trên web. Dùng Laravel 12, Blade, PostgreSQL.
 
+**Chạy thử:** https://dong-bo-don-ton-kho.onrender.com (tài khoản demo gửi trong email).
+Máy chủ miễn phí ngủ khi không có người dùng, lần mở đầu có thể chờ khoảng một phút.
+
 ## Cách chạy
 
 **Cần có:** PHP 8.2 trở lên đã bật `pdo_pgsql`, Composer, và Docker hoặc một dự án Supabase.
@@ -77,12 +80,37 @@ Chạy lại lệnh nạp không làm đổi tồn.
 
 250 lượt gửi, 210 đơn: 187 đơn được nhận, **23 đơn bị từ chối**. Có 12 lượt gửi trùng,
 23 đơn được cộng lại tồn (16 huỷ, 7 hoàn) và **4 cảnh báo**: SP005, SP011 ở cả hai kho.
-Tồn cuối kỳ từng mã nằm trong `tests/Feature/SampleDataTest.php`. Số liệu khớp với một bản
-mô phỏng viết riêng, chưa đối chiếu với đáp án của công ty.
+Số liệu khớp với một bản mô phỏng viết riêng, chưa đối chiếu với đáp án của công ty.
+
+Tồn cuối kỳ:
+
+| Mã | Sản phẩm | Hà Nội | Hồ Chí Minh |
+|---|---|---:|---:|
+| SP001 | Quạt điều hoà 40L | 18 | 24 |
+| SP002 | Quạt điều hoà 60L | 36 | 16 |
+| SP003 | Quạt đứng 5 cánh | 20 | 14 |
+| SP004 | Quạt tháp | 24 | 36 |
+| SP005 | Máy hút ẩm 12L | 0 | 0 |
+| SP006 | Máy hút ẩm 20L | 39 | 39 |
+| SP007 | Máy sưởi dầu 11 lá | 32 | 42 |
+| SP008 | Máy sưởi gốm | 27 | 25 |
+| SP009 | Nồi chiên không dầu 6L | 40 | 36 |
+| SP010 | Nồi chiên không dầu 12L | 11 | 32 |
+| SP011 | Bếp từ đôi | 0 | 0 |
+| SP012 | Bếp từ đơn | 37 | 26 |
+| SP013 | Máy lọc không khí | 30 | 11 |
+| SP014 | Máy xay sinh tố | 19 | 16 |
+| SP015 | Ấm siêu tốc 1.8L | 14 | 29 |
+| SP016 | Nồi cơm điện 1.8L | 35 | 35 |
+| SP017 | Máy hút bụi cầm tay | 20 | 24 |
+| SP018 | Bàn là hơi nước | 16 | 15 |
+| SP019 | Lò vi sóng 25L | 16 | 9 |
+| SP020 | Máy làm sữa hạt | 18 | 31 |
 
 ## Cách hiểu những điểm đề không nói rõ
 
-- Giờ trong file website là giờ Việt Nam.
+- Giờ trong file website không ghi múi giờ, được hiểu là giờ Việt Nam. Shopee (UTC) và TikTok
+  (+07:00) cũng được đổi về giờ Việt Nam trước khi sắp xếp.
 - Cảnh báo là mọi mã đang dưới mức tối thiểu tại từng kho, kể cả mã đã thấp từ đầu kỳ.
 - Đơn đã bị từ chối mà gửi lại thì vẫn bị từ chối.
 - Trạng thái, kho hoặc mã lạ: không đổi tồn, ghi lỗi vào `import_log`.
@@ -96,9 +124,19 @@ mô phỏng viết riêng, chưa đối chiếu với đáp án của công ty.
 2. Trên Render hoặc host chạy Docker: tạo Web Service từ `Dockerfile`, đặt `APP_KEY`, `APP_URL`,
    các biến `DB_*`, `SESSION_DRIVER=database`, `CACHE_STORE=file`.
 
-Đường dẫn web: _điền sau khi triển khai_
+Bản chạy thử đặt web ở Render, database ở Supabase. Nạp 250 lượt gửi từ Việt Nam lên máy chủ
+châu Âu mất khoảng 40 phút vì mỗi lượt là một transaction riêng; chạy trên máy thì nhanh.
 
-## Công cụ AI
+## Phần AI làm và phần tự kiểm tra
 
-Claude Code: phân tích đề, viết mã nguồn, test và tài liệu. Nội dung Facebook và prompt tạo
-ảnh ở [docs/facebook.md](docs/facebook.md).
+**AI (Claude Code):** phân tích đề, viết mã nguồn, test, tài liệu và nội dung Facebook
+([docs/facebook.md](docs/facebook.md)). Các lỗi test tìm ra và cách sửa ở [docs/unit-test.md](docs/unit-test.md).
+Quy tắc giao cho AI ở [CLAUDE.md](CLAUDE.md).
+
+**Tự làm và tự kiểm tra:**
+
+- Chọn Laravel thay cho phương án Angular mà AI đề xuất, duyệt phương án trước khi cho viết code.
+- Nêu rủi ro lệch múi giờ giữa 3 kênh và yêu cầu kiểm tra lại: giờ của 210 đơn đều đúng.
+- Tạo và cấu hình GitHub, Supabase, Render; đăng nhập và thử tìm kiếm trên web thật.
+
+**Tổng thời gian thực làm:** _chưa điền_

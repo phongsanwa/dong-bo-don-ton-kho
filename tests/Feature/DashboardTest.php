@@ -54,7 +54,8 @@ class DashboardTest extends TestCase
         $this->get('/?q=bếp')->assertSee('SP011')->assertSee('SP012')->assertDontSee('SP001');
         $this->get('/don-hang')->assertSee('trong 210');
         $this->get('/don-hang?channel=web&status=returned')->assertSee('WEB-0013')->assertSee('trong 2<', false);
-        $this->get('/don-bi-tu-choi')->assertSee('WEB-0008')->assertSee('SP011: cần 3, còn 1');
+        $this->get('/don-bi-tu-choi')->assertSee('WEB-0008')->assertSee('SP011: cần 3, còn 1')
+            ->assertSee('Hà Nội')->assertSee('Hồ Chí Minh');
         $this->get('/canh-bao')->assertSee('SP005')->assertSee('SP011')->assertDontSee('SP010');
 
         $expected = DB::table('orders')->where('status', 'accepted')->sum('total');

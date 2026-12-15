@@ -11,7 +11,7 @@
             <td class="nowrap">{{ $order->ordered_at->format('d/m/Y H:i') }}</td>
             <td class="nowrap">{{ $order->external_id }}</td>
             <td>{{ \App\Models\Order::CHANNELS[$order->channel] }}</td>
-            <td>{{ $order->warehouse }}</td>
+            <td class="nowrap">{{ $warehouses[$order->warehouse] }}</td>
             <td>{{ $order->items->map(fn ($item) => "{$item->sku} × {$item->qty}")->join(', ') }}</td>
             <td>
                 @foreach ($order->shortages as $shortage)

@@ -58,6 +58,7 @@ class DashboardController extends Controller
             'orders' => Order::with('items')->where('status', 'rejected')
                 ->orderByDesc('ordered_at')->orderByDesc('id')->paginate(self::PER_PAGE),
             'invalid' => DB::table('import_log')->where('result', 'invalid')->latest('id')->limit(50)->get(),
+            'warehouses' => $this->warehouses(),
         ]);
     }
 
