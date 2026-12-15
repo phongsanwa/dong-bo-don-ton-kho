@@ -15,7 +15,8 @@ class DashboardController extends Controller
 
     public function inventory(Request $request): View
     {
-        $search = trim($request->string('q'));
+        $request->validate(['q' => ['nullable', 'string', 'max:50']]);
+        $search = trim((string) $request->query('q'));
 
         $products = DB::table('inventory as i')
             ->join('products as p', 'p.sku', '=', 'i.sku')

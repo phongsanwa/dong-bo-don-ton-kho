@@ -179,4 +179,115 @@ class OrderProcessorTest extends TestCase
         $this->send(EventType::New, ['A' => 1], 'D2');
         $this->assertSame([['A', 'HN', 4]], DB::table('low_stock')->get()->map(fn ($r) => [$r->sku, $r->warehouse, $r->qty])->all());
     }
+
+    public function test_order_total_and_lines_are_saved(): void
+    {
+        $this->sendLines(EventType::New, [
+            ['sku' => 'A', 'qty' => 2, 'price' => 150],
+            ['sku' => 'B', 'qty' => 1, 'price' => 200],
+        ]);
+
+        $order = Order::with('items')->first();
+        $this->assertSame(500, $order->total);
+        $this->assertSame(['A' => 2, 'B' => 1], $order->items->pluck('qty', 'sku')->all());
+        $this->assertSame('2026-12-01 09:00', $order->ordered_at->format('Y-m-d H:i'));
+    }
+
+    public function test_every_short_sku_is_listed(): void
+    {
+        $this->send(EventType::New, ['A' => 11, 'B' => 2]);
+
+        $this->assertSame(['A', 'B'], array_column(Order::first()->shortages, 'sku'));
+    }
+
+    public function test_new_order_sent_again_after_cancel_does_not_take_stock(): void
+    {
+        $this->send(EventType::New, ['A' => 3]);
+        $this->send(EventType::Cancelled, ['A' => 3]);
+
+        $this->assertSame('duplicate', $this->send(EventType::New, ['A' => 3]));
+        $this->assertSame(10, $this->qty('A'));
+    }
+
+    public function test_returning_a_rejected_order_does_not_restock(): void
+    {
+        $this->send(EventType::New, ['B' => 2]);
+
+        $this->assertSame('ignored', $this->send(EventType::Returned, ['B' => 2]));
+        $this->assertSame(1, $this->qty('B'));
+    }
+
+    public function test_restock_uses_what_was_taken_not_what_the_cancel_says(): void
+    {
+        $this->send(EventType::New, ['A' => 3]);
+        $this->send(EventType::Cancelled, ['A' => 9, 'B' => 5]);
+
+        $this->assertSame(10, $this->qty('A'));
+        $this->assertSame(1, $this->qty('B'));
+    }
+
+    public function test_stock_freed_by_a_cancel_can_be_sold_again(): void
+    {
+        $this->send(EventType::New, ['B' => 1], 'D1');
+        $this->assertSame('rejected', $this->send(EventType::New, ['B' => 1], 'D2'));
+        $this->send(EventType::Cancelled, ['B' => 1], 'D1');
+
+        $this->assertSame('accepted', $this->send(EventType::New, ['B' => 1], 'D3'));
+        $this->assertSame(0, $this->qty('B'));
+    }
+
+    public function test_every_delivery_is_logged(): void
+    {
+        $this->send(EventType::New, ['A' => 1]);
+        $this->send(EventType::New, ['A' => 1]);
+        $this->send(EventType::Cancelled, ['A' => 1]);
+        $this->send(EventType::Cancelled, ['A' => 1]);
+
+        $this->assertSame(
+            ['accepted', 'duplicate', 'restocked', 'ignored'],
+            DB::table('import_log')->orderBy('id')->pluck('result')->all(),
+        );
+    }
+
+    public function test_ledger_records_each_change(): void
+    {
+        $this->send(EventType::New, ['A' => 3]);
+        $this->send(EventType::Returned, ['A' => 3]);
+
+        $this->assertSame(
+            [['order', -3], ['returned', 3]],
+            DB::table('stock_movements')->orderBy('id')->get()->map(fn ($m) => [$m->reason, $m->delta])->all(),
+        );
+    }
+
+    public function test_failure_midway_rolls_everything_back(): void
+    {
+        DB::statement('ALTER TABLE import_log ADD CONSTRAINT tam_thoi CHECK (false)');
+
+        try {
+            $this->send(EventType::New, ['A' => 3]);
+            $this->fail('Ghi nhật ký phải lỗi');
+        } catch (QueryException) {
+            $this->assertSame(10, $this->qty('A'));
+            $this->assertSame(0, Order::count());
+            $this->assertDatabaseCount('stock_movements', 0);
+        }
+    }
+
+    public function test_database_refuses_two_orders_with_the_same_code(): void
+    {
+        $this->send(EventType::New, ['A' => 1]);
+        $this->expectException(QueryException::class);
+
+        Order::first()->replicate()->save();
+    }
+
+    public function test_alert_disappears_after_restock(): void
+    {
+        $this->send(EventType::New, ['A' => 6]);
+        $this->assertDatabaseCount('low_stock', 1);
+
+        $this->send(EventType::Cancelled, ['A' => 6]);
+        $this->assertDatabaseCount('low_stock', 0);
+    }
 }

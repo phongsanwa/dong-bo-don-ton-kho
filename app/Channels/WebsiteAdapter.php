@@ -2,8 +2,6 @@
 
 namespace App\Channels;
 
-use Carbon\CarbonImmutable;
-
 class WebsiteAdapter extends ChannelAdapter
 {
     public function channel(): string
@@ -11,15 +9,13 @@ class WebsiteAdapter extends ChannelAdapter
         return 'web';
     }
 
-    public function externalId(array $raw): ?string
+    protected function rawId(array $raw): mixed
     {
         return $raw['ma_don'] ?? null;
     }
 
     public function toEvent(array $raw): OrderEvent
     {
-        $time = $raw['thoi_gian'] ?? null;
-
         return $this->build(
             raw: $raw,
             status: $raw['trang_thai'] ?? null,
@@ -31,14 +27,9 @@ class WebsiteAdapter extends ChannelAdapter
             warehouse: $raw['kho_xuat'] ?? null,
             warehouses: ['HN' => 'HN', 'HCM' => 'HCM'],
             // Ngày/tháng/năm, không ghi múi giờ: hiểu là giờ Việt Nam.
-            occurredAt: is_string($time) && CarbonImmutable::hasFormat($time, 'd/m/Y H:i')
-                ? CarbonImmutable::createFromFormat('!d/m/Y H:i', $time, self::TIMEZONE)
-                : null,
-            items: array_map(fn ($item) => [
-                $item['ma'] ?? null,
-                $item['sl'] ?? null,
-                $item['don_gia'] ?? null,
-            ], $raw['san_pham'] ?? []),
+            occurredAt: $this->parseTime('d/m/Y H:i', $raw['thoi_gian'] ?? null),
+            items: $raw['san_pham'] ?? null,
+            itemKeys: ['ma', 'sl', 'don_gia'],
         );
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Order;
 use App\Models\User;
 use Database\Seeders\InitialStockSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -58,5 +59,79 @@ class DashboardTest extends TestCase
 
         $expected = DB::table('orders')->where('status', 'accepted')->sum('total');
         $this->get('/doanh-thu')->assertSee(number_format($expected, 0, ',', '.'));
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function order(array $attributes): Order
+    {
+        return Order::create($attributes + [
+            'channel' => 'web', 'external_id' => uniqid(), 'warehouse' => 'HN',
+            'status' => 'accepted', 'ordered_at' => '2026-12-01 09:00', 'total' => 100,
+        ]);
+    }
+
+    public function test_orders_can_be_filtered_by_each_field(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->order(['external_id' => 'DON-MOT', 'channel' => 'shopee', 'warehouse' => 'HN', 'status' => 'accepted']);
+        $this->order(['external_id' => 'DON-HAI', 'channel' => 'tiktok', 'warehouse' => 'HCM', 'status' => 'cancelled']);
+
+        foreach (['q=mot', 'channel=shopee', 'warehouse=HN', 'status=accepted'] as $query) {
+            $this->get("/don-hang?{$query}")->assertSee('DON-MOT')->assertDontSee('DON-HAI');
+        }
+    }
+
+    public function test_bad_query_values_do_not_break_pages(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/don-hang?status=khong-co')->assertSessionHasErrors('status');
+        $this->get('/don-hang?q[]=x')->assertSessionHasErrors('q');
+        $this->get('/?q[]=x')->assertSessionHasErrors('q');
+        $this->get('/don-hang?page=999')->assertOk();
+    }
+
+    public function test_orders_are_split_into_pages(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach (range(1, 26) as $i) {
+            $this->order(['external_id' => sprintf('DON-%02d', $i), 'ordered_at' => "2026-12-{$i} 09:00"]);
+        }
+
+        $this->get('/don-hang')->assertSee('DON-26')->assertDontSee('DON-01');
+        $this->get('/don-hang?page=2')->assertSee('DON-01')->assertDontSee('DON-26');
+    }
+
+    public function test_revenue_counts_only_active_orders_by_vietnam_day(): void
+    {
+        $this->order(['ordered_at' => '2026-12-01 23:59', 'total' => 100]);
+        $this->order(['ordered_at' => '2026-12-02 00:01', 'total' => 200]);
+        $this->order(['ordered_at' => '2026-12-02 10:00', 'total' => 300, 'channel' => 'shopee']);
+        foreach (['rejected', 'cancelled', 'returned'] as $status) {
+            $this->order(['status' => $status, 'total' => 9999]);
+        }
+
+        $this->assertSame(
+            [['2026-12-01', 'web', 100], ['2026-12-02', 'shopee', 300], ['2026-12-02', 'web', 200]],
+            DB::table('revenue_daily')->orderBy('day')->orderBy('channel')->get()
+                ->map(fn ($r) => [$r->day, $r->channel, $r->revenue])->all(),
+        );
+    }
+
+    public function test_channel_text_is_escaped(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->order(['external_id' => '<script>alert(1)</script>']);
+
+        $this->get('/don-hang')->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    public function test_login_is_limited_after_many_attempts(): void
+    {
+        foreach (range(1, 10) as $i) {
+            $this->post('/login', ['email' => 'a@example.com', 'password' => 'sai'])->assertRedirect();
+        }
+
+        $this->post('/login', ['email' => 'a@example.com', 'password' => 'sai'])->assertTooManyRequests();
     }
 }

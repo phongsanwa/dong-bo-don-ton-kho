@@ -7,6 +7,7 @@ use App\Channels\ShopeeAdapter;
 use App\Channels\TiktokAdapter;
 use App\Channels\WebsiteAdapter;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ChannelAdapterTest extends TestCase
@@ -65,25 +66,85 @@ class ChannelAdapterTest extends TestCase
         $this->assertSame(EventType::Returned, (new WebsiteAdapter)->toEvent($this->web('hoan'))->type);
     }
 
-    public function test_unknown_values_are_rejected_instead_of_guessed(): void
+    public function test_website_date_is_day_then_month(): void
     {
-        $bad = [
-            ['order_status' => 'SHIPPED'],
-            ['order_status' => null],
-            ['warehouse_code' => 'WH_DN'],
-            ['update_time' => null],
-            ['order_sn' => null],
-            ['item_list' => []],
-            ['item_list' => [['model_sku' => 'SP001', 'model_quantity_purchased' => 0, 'model_discounted_price' => 1]]],
+        $event = (new WebsiteAdapter)->toEvent(['thoi_gian' => '05/12/2026 00:11'] + $this->web());
+
+        $this->assertSame('2026-12-05 00:11', $event->occurredAt->format('Y-m-d H:i'));
+    }
+
+    public function test_tiktok_time_in_another_timezone_is_converted(): void
+    {
+        $raw = $this->tiktok();
+        $raw['data']['update_time'] = '2026-12-01T02:00:00+00:00';
+
+        $this->assertSame('2026-12-01T09:00:00+07:00', (new TiktokAdapter)->toEvent($raw)->occurredAt->toIso8601String());
+    }
+
+    /** @return iterable<string, array{0: string, 1: string, 2: mixed}> kênh, đường dẫn tới trường, giá trị hỏng */
+    public static function badValues(): iterable
+    {
+        $fields = [
+            'shopee' => ['order_sn', 'order_status', 'warehouse_code', 'update_time', 'item_list', 'item_list.0', 'model_sku', 'model_quantity_purchased', 'model_discounted_price'],
+            'tiktok' => ['data.order_id', 'data.status', 'data.fulfillment.warehouse.name', 'data.update_time', 'data.line_items', 'data.line_items.0', 'seller_sku', 'quantity', 'sale_price'],
+            'web' => ['ma_don', 'trang_thai', 'kho_xuat', 'thoi_gian', 'san_pham', 'san_pham.0', 'ma', 'sl', 'don_gia'],
         ];
 
-        foreach ($bad as $override) {
-            try {
-                (new ShopeeAdapter)->toEvent($this->shopee($override));
-                $this->fail('Phải báo lỗi với '.json_encode($override));
-            } catch (InvalidArgumentException) {
-                $this->addToAssertionCount(1);
+        foreach ($fields as $channel => [$id, $status, $warehouse, $time, $items, $line, $sku, $qty, $price]) {
+            $cases = [
+                'thiếu mã đơn' => [$id, null],
+                'mã đơn rỗng' => [$id, ''],
+                'mã đơn là mảng' => [$id, ['x']],
+                'trạng thái lạ' => [$status, 'SHIPPED'],
+                'thiếu trạng thái' => [$status, null],
+                'trạng thái là mảng' => [$status, ['x']],
+                'kho lạ' => [$warehouse, 'Đà Nẵng'],
+                'thiếu kho' => [$warehouse, null],
+                'kho là mảng' => [$warehouse, ['x']],
+                'thiếu thời gian' => [$time, null],
+                'thời gian là chữ' => [$time, 'hôm qua'],
+                'không có sản phẩm' => [$items, []],
+                'danh sách sản phẩm là chữ' => [$items, 'SP001'],
+                'dòng sản phẩm là chữ' => [$line, 'SP001'],
+                'thiếu mã sản phẩm' => ["{$line}.{$sku}", null],
+                'số lượng bằng 0' => ["{$line}.{$qty}", 0],
+                'số lượng âm' => ["{$line}.{$qty}", -1],
+                'số lượng lẻ' => ["{$line}.{$qty}", 1.5],
+                'thiếu số lượng' => ["{$line}.{$qty}", null],
+                'số lượng là true' => ["{$line}.{$qty}", true],
+                'giá âm' => ["{$line}.{$price}", -1],
+                'giá là chữ' => ["{$line}.{$price}", 'abc'],
+            ];
+
+            foreach ($cases as $name => [$path, $value]) {
+                yield "{$channel}: {$name}" => [$channel, $path, $value];
             }
         }
+
+        yield 'web: ngày không tồn tại' => ['web', 'thoi_gian', '31/02/2026 09:00'];
+        yield 'web: tháng 13' => ['web', 'thoi_gian', '01/13/2026 09:00'];
+        yield 'web: giờ 25' => ['web', 'thoi_gian', '01/12/2026 25:00'];
+        yield 'tiktok: ngày không tồn tại' => ['tiktok', 'data.update_time', '2026-02-31T09:00:00+07:00'];
+        yield 'tiktok: thiếu múi giờ' => ['tiktok', 'data.update_time', '2026-12-01T09:00:00'];
+    }
+
+    #[DataProvider('badValues')]
+    public function test_bad_value_is_reported_instead_of_guessed(string $channel, string $path, mixed $value): void
+    {
+        [$adapter, $raw] = match ($channel) {
+            'shopee' => [new ShopeeAdapter, $this->shopee()],
+            'tiktok' => [new TiktokAdapter, $this->tiktok()],
+            'web' => [new WebsiteAdapter, $this->web()],
+        };
+
+        $target = &$raw;
+        foreach (explode('.', $path) as $key) {
+            $target = &$target[$key];
+        }
+        $target = $value;
+        unset($target);
+
+        $this->expectException(InvalidArgumentException::class);
+        $adapter->toEvent($raw);
     }
 }

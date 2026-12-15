@@ -11,7 +11,7 @@ class ShopeeAdapter extends ChannelAdapter
         return 'shopee';
     }
 
-    public function externalId(array $raw): ?string
+    protected function rawId(array $raw): mixed
     {
         return $raw['order_sn'] ?? null;
     }
@@ -31,11 +31,8 @@ class ShopeeAdapter extends ChannelAdapter
             occurredAt: is_int($raw['update_time'] ?? null)
                 ? CarbonImmutable::createFromTimestamp($raw['update_time'])
                 : null,
-            items: array_map(fn ($item) => [
-                $item['model_sku'] ?? null,
-                $item['model_quantity_purchased'] ?? null,
-                $item['model_discounted_price'] ?? null,
-            ], $raw['item_list'] ?? []),
+            items: $raw['item_list'] ?? null,
+            itemKeys: ['model_sku', 'model_quantity_purchased', 'model_discounted_price'],
         );
     }
 }

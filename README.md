@@ -71,7 +71,7 @@ Chạy lại lệnh nạp không làm đổi tồn.
 | Lệnh nạp đơn | `app/Console/Commands/ImportOrders.php` |
 | Bảng, view cảnh báo và doanh thu | `database/migrations` |
 | Trang web | `app/Http/Controllers`, `resources/views` |
-| Test từng quy tắc và dữ liệu mẫu | `tests` |
+| Test từng quy tắc và dữ liệu mẫu | `tests`, báo cáo ở [docs/unit-test.md](docs/unit-test.md) |
 
 ## Kết quả với dữ liệu mẫu
 
