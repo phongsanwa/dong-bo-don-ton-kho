@@ -80,7 +80,8 @@ Chạy lại lệnh nạp không làm đổi tồn.
 
 250 lượt gửi, 210 đơn: 187 đơn được nhận, **23 đơn bị từ chối**. Có 12 lượt gửi trùng,
 23 đơn được cộng lại tồn (16 huỷ, 7 hoàn) và **4 cảnh báo**: SP005, SP011 ở cả hai kho.
-Số liệu khớp với một bản mô phỏng viết riêng, chưa đối chiếu với đáp án của công ty.
+Số liệu khớp với `tests/expected.json`, file được tính bằng một chương trình Python riêng từ file gốc;
+chưa đối chiếu với đáp án của công ty.
 
 Tồn cuối kỳ:
 
@@ -150,6 +151,10 @@ Quy tắc giao cho AI ở [CLAUDE.md](CLAUDE.md).
   Đã thêm test cho hai trường hợp này (E08, E09).
 - Nêu rủi ro file CSV có BOM và TikTok để giá ở dạng chuỗi. Kết quả: đọc đúng đủ 20 mã; giá của cả 153
   dòng sản phẩm TikTok được đổi sang số, tổng tiền khớp file gốc. Đã thêm test (D05, E10).
+- Đưa ra danh sách 7 nhóm test cần có (so với `tests/expected.json`, nạp lại, tồn sau từng sự kiện, dữ liệu
+  lạ, chạy song song, doanh thu, trang web) và yêu cầu cố tình phá 4 quy tắc để thử test. AI viết test.
+  Kết quả: 152 test đạt, cả 4 quy tắc bị phá đều có test báo lỗi
+  ([bảng kết quả](docs/unit-test.md#4-cố-tình-phá-quy-tắc-mutation-test-thủ-công)).
 - Tạo và cấu hình GitHub, Supabase, Render; đăng nhập và thử tìm kiếm trên web thật.
 
 **Tổng thời gian thực làm:** _chưa điền_

@@ -1,0 +1,488 @@
+{
+  "source": "Tính bằng chương trình Python riêng từ file gốc, không phải đáp án của công ty. Không sửa file này để test đạt.",
+  "events": {
+    "total": 250,
+    "accepted": 187,
+    "duplicate": 12,
+    "ignored": 5,
+    "rejected": 23,
+    "restocked": 23
+  },
+  "stock": {
+    "SP001": {
+      "HCM": 24,
+      "HN": 18
+    },
+    "SP002": {
+      "HCM": 16,
+      "HN": 36
+    },
+    "SP003": {
+      "HCM": 14,
+      "HN": 20
+    },
+    "SP004": {
+      "HCM": 36,
+      "HN": 24
+    },
+    "SP005": {
+      "HCM": 0,
+      "HN": 0
+    },
+    "SP006": {
+      "HCM": 39,
+      "HN": 39
+    },
+    "SP007": {
+      "HCM": 42,
+      "HN": 32
+    },
+    "SP008": {
+      "HCM": 25,
+      "HN": 27
+    },
+    "SP009": {
+      "HCM": 36,
+      "HN": 40
+    },
+    "SP010": {
+      "HCM": 32,
+      "HN": 11
+    },
+    "SP011": {
+      "HCM": 0,
+      "HN": 0
+    },
+    "SP012": {
+      "HCM": 26,
+      "HN": 37
+    },
+    "SP013": {
+      "HCM": 11,
+      "HN": 30
+    },
+    "SP014": {
+      "HCM": 16,
+      "HN": 19
+    },
+    "SP015": {
+      "HCM": 29,
+      "HN": 14
+    },
+    "SP016": {
+      "HCM": 35,
+      "HN": 35
+    },
+    "SP017": {
+      "HCM": 24,
+      "HN": 20
+    },
+    "SP018": {
+      "HCM": 15,
+      "HN": 16
+    },
+    "SP019": {
+      "HCM": 9,
+      "HN": 16
+    },
+    "SP020": {
+      "HCM": 31,
+      "HN": 18
+    }
+  },
+  "rejected": [
+    {
+      "channel": "shopee",
+      "order": "261200023SPX",
+      "warehouse": "HN",
+      "at": "2026-12-02T14:20:00+07:00",
+      "short": {
+        "SP011": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200032SPX",
+      "warehouse": "HN",
+      "at": "2026-12-03T02:31:00+07:00",
+      "short": {
+        "SP005": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200041SPX",
+      "warehouse": "HN",
+      "at": "2026-12-03T18:26:00+07:00",
+      "short": {
+        "SP011": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200043SPX",
+      "warehouse": "HN",
+      "at": "2026-12-04T01:33:00+07:00",
+      "short": {
+        "SP011": [
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200045SPX",
+      "warehouse": "HN",
+      "at": "2026-12-04T02:13:00+07:00",
+      "short": {
+        "SP005": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200051SPX",
+      "warehouse": "HN",
+      "at": "2026-12-04T09:05:00+07:00",
+      "short": {
+        "SP005": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200065SPX",
+      "warehouse": "HCM",
+      "at": "2026-12-05T09:01:00+07:00",
+      "short": {
+        "SP011": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200075SPX",
+      "warehouse": "HCM",
+      "at": "2026-12-05T23:59:00+07:00",
+      "short": {
+        "SP011": [
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200079SPX",
+      "warehouse": "HN",
+      "at": "2026-12-06T07:12:00+07:00",
+      "short": {
+        "SP011": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200081SPX",
+      "warehouse": "HCM",
+      "at": "2026-12-06T07:44:00+07:00",
+      "short": {
+        "SP011": [
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200092SPX",
+      "warehouse": "HCM",
+      "at": "2026-12-07T00:58:00+07:00",
+      "short": {
+        "SP011": [
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "shopee",
+      "order": "261200093SPX",
+      "warehouse": "HN",
+      "at": "2026-12-07T01:00:00+07:00",
+      "short": {
+        "SP011": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000024",
+      "warehouse": "HN",
+      "at": "2026-12-03T12:44:00+07:00",
+      "short": {
+        "SP011": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000027",
+      "warehouse": "HN",
+      "at": "2026-12-03T18:32:00+07:00",
+      "short": {
+        "SP005": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000038",
+      "warehouse": "HN",
+      "at": "2026-12-04T05:51:00+07:00",
+      "short": {
+        "SP011": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000042",
+      "warehouse": "HN",
+      "at": "2026-12-04T07:54:00+07:00",
+      "short": {
+        "SP005": [
+          1,
+          0
+        ],
+        "SP011": [
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000043",
+      "warehouse": "HN",
+      "at": "2026-12-04T09:26:00+07:00",
+      "short": {
+        "SP005": [
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000061",
+      "warehouse": "HCM",
+      "at": "2026-12-05T12:16:00+07:00",
+      "short": {
+        "SP005": [
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000071",
+      "warehouse": "HCM",
+      "at": "2026-12-06T15:19:00+07:00",
+      "short": {
+        "SP005": [
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "web",
+      "order": "WEB-0008",
+      "warehouse": "HN",
+      "at": "2026-12-02T21:00:00+07:00",
+      "short": {
+        "SP011": [
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "channel": "web",
+      "order": "WEB-0012",
+      "warehouse": "HN",
+      "at": "2026-12-03T07:33:00+07:00",
+      "short": {
+        "SP011": [
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "web",
+      "order": "WEB-0021",
+      "warehouse": "HN",
+      "at": "2026-12-04T20:17:00+07:00",
+      "short": {
+        "SP011": [
+          3,
+          0
+        ]
+      }
+    },
+    {
+      "channel": "web",
+      "order": "WEB-0033",
+      "warehouse": "HCM",
+      "at": "2026-12-06T09:38:00+07:00",
+      "short": {
+        "SP005": [
+          2,
+          1
+        ]
+      }
+    }
+  ],
+  "duplicates": [
+    {
+      "channel": "shopee",
+      "order": "261200007SPX"
+    },
+    {
+      "channel": "shopee",
+      "order": "261200016SPX"
+    },
+    {
+      "channel": "shopee",
+      "order": "261200026SPX"
+    },
+    {
+      "channel": "shopee",
+      "order": "261200047SPX"
+    },
+    {
+      "channel": "shopee",
+      "order": "261200064SPX"
+    },
+    {
+      "channel": "shopee",
+      "order": "261200076SPX"
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000013"
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000014"
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000029"
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000039"
+    },
+    {
+      "channel": "tiktok",
+      "order": "5800000046"
+    },
+    {
+      "channel": "web",
+      "order": "WEB-0002"
+    }
+  ],
+  "alerts": [
+    {
+      "sku": "SP005",
+      "warehouse": "HCM",
+      "qty": 0,
+      "min_qty": 5
+    },
+    {
+      "sku": "SP005",
+      "warehouse": "HN",
+      "qty": 0,
+      "min_qty": 5
+    },
+    {
+      "sku": "SP011",
+      "warehouse": "HCM",
+      "qty": 0,
+      "min_qty": 5
+    },
+    {
+      "sku": "SP011",
+      "warehouse": "HN",
+      "qty": 0,
+      "min_qty": 10
+    }
+  ],
+  "revenue": {
+    "2026-12-01": {
+      "shopee": 59340000,
+      "tiktok": 47970000,
+      "web": 14740000
+    },
+    "2026-12-02": {
+      "shopee": 59290000,
+      "tiktok": 63530000,
+      "web": 15640000
+    },
+    "2026-12-03": {
+      "shopee": 76710000,
+      "tiktok": 49370000,
+      "web": 20560000
+    },
+    "2026-12-04": {
+      "shopee": 72310000,
+      "tiktok": 54380000,
+      "web": 33290000
+    },
+    "2026-12-05": {
+      "shopee": 59220000,
+      "tiktok": 60350000,
+      "web": 18630000
+    },
+    "2026-12-06": {
+      "shopee": 83240000,
+      "tiktok": 44260000,
+      "web": 52900000
+    },
+    "2026-12-07": {
+      "shopee": 12660000,
+      "tiktok": 19550000,
+      "web": 9860000
+    }
+  }
+}

@@ -115,6 +115,92 @@ class ImportOrdersTest extends TestCase
         $this->assertSame(['TOT'], Order::pluck('external_id')->all());
     }
 
+    public function test_unknown_sku_warehouse_and_status_are_logged_for_every_channel(): void
+    {
+        $time = '2026-12-01 08:00';
+        $bad = ['shopee' => [], 'tiktok' => [], 'web' => []];
+        foreach ([
+            'shopee' => ['order_sn', 'item_list.0.model_sku', 'warehouse_code', 'order_status'],
+            'tiktok' => ['data.order_id', 'data.line_items.0.seller_sku', 'data.fulfillment.warehouse.name', 'data.status'],
+            'web' => ['ma_don', 'san_pham.0.ma', 'kho_xuat', 'trang_thai'],
+        ] as $channel => [$id, $sku, $warehouse, $status]) {
+            foreach (['MA' => $sku, 'KHO' => $warehouse, 'TT' => $status] as $code => $path) {
+                $raw = $this->{$channel}("{$channel}-{$code}", $time);
+                data_set($raw, $path, 'LA');
+                $bad[$channel][] = $raw;
+            }
+        }
+        $bad['web'][] = $this->web('TOT', '2026-12-01 09:00');
+
+        $this->files(...$bad);
+        $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+
+        $logged = DB::table('import_log')->where('result', 'invalid')->pluck('reason', 'external_id');
+        $this->assertCount(9, $logged);
+        foreach (['shopee', 'tiktok', 'web'] as $channel) {
+            $this->assertSame('mã không có ở kho HN: LA', $logged["{$channel}-MA"]);
+            $this->assertSame('kho lạ: "LA"', $logged["{$channel}-KHO"]);
+            $this->assertSame('trạng thái lạ: "LA"', $logged["{$channel}-TT"]);
+        }
+        $this->assertSame(['TOT'], Order::pluck('external_id')->all());
+        $this->assertSame(1, DB::table('stock_movements')->count());
+    }
+
+    public function test_repeated_and_unknown_cancellations_are_logged_without_restocking(): void
+    {
+        $this->files([
+            $this->shopee('S', '2026-12-01 09:00'),
+            $this->shopee('S', '2026-12-01 10:00', 'CANCELLED'),
+            $this->shopee('S', '2026-12-01 11:00', 'CANCELLED'),
+            $this->shopee('S', '2026-12-01 12:00', 'TO_RETURN'),
+            $this->shopee('CHUA-TAO', '2026-12-01 13:00', 'CANCELLED'),
+        ]);
+        $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+
+        $this->assertSame([
+            ['S', 'accepted', null],
+            ['S', 'restocked', null],
+            ['S', 'ignored', 'Đơn đã huỷ từ trước, không cộng lại tồn'],
+            ['S', 'ignored', 'Đơn đã huỷ từ trước, không cộng lại tồn'],
+            ['CHUA-TAO', 'ignored', 'Huỷ/hoàn một đơn chưa từng nhận'],
+        ], DB::table('import_log')->orderBy('id')->get()->map(fn ($r) => [$r->external_id, $r->result, $r->reason])->all());
+        $this->assertSame(1, DB::table('inventory')->where('sku', 'A')->value('qty'));
+        $this->assertSame(['S' => 'cancelled'], Order::pluck('status', 'external_id')->all());
+    }
+
+    /** 00:30 ngày 02/12 ở Việt Nam vẫn là 17:30 ngày 01/12 theo UTC. */
+    public function test_revenue_uses_the_vietnam_day_and_only_active_orders(): void
+    {
+        DB::table('inventory')->update(['qty' => 10]);
+        $utc = $this->tiktok('T', '2026-12-01 17:30');
+        $utc['data']['update_time'] = '2026-12-01T17:30:00+00:00';
+        $tooMany = $this->web('TU-CHOI', '2026-12-02 08:00');
+        $tooMany['san_pham'][0]['sl'] = 99;
+
+        $this->files(
+            [
+                $this->shopee('S', '2026-12-02 00:30'),
+                $this->shopee('HUY', '2026-12-02 01:00'), $this->shopee('HUY', '2026-12-02 02:00', 'CANCELLED'),
+                $this->shopee('HOAN', '2026-12-02 01:00'), $this->shopee('HOAN', '2026-12-03 02:00', 'TO_RETURN'),
+            ],
+            [$utc],
+            [$this->web('W1', '2026-12-01 23:59'), $this->web('W2', '2026-12-02 00:30'), $tooMany],
+        );
+        $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+
+        $this->assertSame(
+            ['HOAN' => 'returned', 'HUY' => 'cancelled', 'TU-CHOI' => 'rejected'],
+            Order::where('status', '<>', 'accepted')->orderBy('external_id')->pluck('status', 'external_id')->all(),
+        );
+        $this->assertSame([
+            ['2026-12-01', 'web', 1, 100],
+            ['2026-12-02', 'shopee', 1, 100],
+            ['2026-12-02', 'tiktok', 1, 100],
+            ['2026-12-02', 'web', 1, 100],
+        ], DB::table('revenue_daily')->orderBy('day')->orderBy('channel')->get()
+            ->map(fn ($r) => [$r->day, $r->channel, $r->orders, $r->revenue])->all());
+    }
+
     public function test_file_with_bom_is_read(): void
     {
         $this->files("\xEF\xBB\xBF".json_encode([$this->shopee('S', '2026-12-01 09:00')]));

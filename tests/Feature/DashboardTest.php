@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Order;
 use App\Models\User;
 use Database\Seeders\InitialStockSeeder;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -60,6 +62,33 @@ class DashboardTest extends TestCase
 
         $expected = DB::table('orders')->where('status', 'accepted')->sum('total');
         $this->get('/doanh-thu')->assertSee(number_format($expected, 0, ',', '.'));
+    }
+
+    public function test_rejected_page_lists_every_rejected_order_with_its_reason(): void
+    {
+        $this->seed(InitialStockSeeder::class);
+        $this->artisan('orders:import');
+
+        $this->get('/don-bi-tu-choi')->assertRedirect('/login');
+
+        $html = $this->actingAs(User::factory()->create())->get('/don-bi-tu-choi')->assertOk()->getContent();
+        $page = new DOMDocument;
+        $page->loadHTML('<?xml encoding="utf-8"?>'.$html, LIBXML_NOERROR);
+
+        $shown = [];
+        foreach ((new DOMXPath($page))->query('//table[1]/tbody/tr') as $row) {
+            $cells = array_map(fn ($cell) => trim(preg_replace('/\s+/u', ' ', $cell->textContent)), iterator_to_array($row->getElementsByTagName('td')));
+            $shown[$cells[1]] = $cells[5];
+        }
+
+        $expected = [];
+        foreach (json_decode(file_get_contents(base_path('tests/expected.json')), true)['rejected'] as $order) {
+            $expected[$order['order']] = implode(' ', array_map(
+                fn ($sku, $s) => "{$sku}: cần {$s[0]}, còn {$s[1]}", array_keys($order['short']), $order['short'],
+            ));
+        }
+        $this->assertCount(23, $shown);
+        $this->assertEquals($expected, $shown);
     }
 
     /** @param array<string, mixed> $attributes */

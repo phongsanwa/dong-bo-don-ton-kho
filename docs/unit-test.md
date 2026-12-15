@@ -7,7 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
-| Lần chạy mới nhất (16/12/2026) | 132 test: **132 đạt**, thêm E06 đến E10 và D05 |
+| Lần chạy mới nhất (16/12/2026) | 152 test: **152 đạt**, thêm C08 đến C10, D05, E06 đến E10, F11, G04, G05, H01 đến H07 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -77,7 +77,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | B24 | Tồn bằng mức tối thiểu, rồi xuống dưới | Chỉ cảnh báo khi xuống dưới |
 | B25 | Tồn tăng lại sau khi huỷ | Hết cảnh báo |
 
-### 2.3. Lệnh nạp đơn: `ImportOrdersTest` (7 test)
+### 2.3. Lệnh nạp đơn: `ImportOrdersTest` (10 test)
 
 | Mã | Case | Kết quả mong đợi | Ghi chú |
 |---|---|---|---|
@@ -88,6 +88,9 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | C05 | File có ký tự BOM | Đọc được | |
 | C06 | Một file hỏng hoặc sai cấu trúc | Không xử lý đơn nào | |
 | C07 | File rỗng | Chạy bình thường | |
+| C08 | Mã sản phẩm, kho, trạng thái lạ ở cả 3 kênh | 9 lượt ghi lỗi `invalid`, đơn tốt vẫn chạy | |
+| C09 | Huỷ hai lần, hoàn sau huỷ, huỷ đơn chưa từng tạo | Cộng lại một lần, các lượt sau ghi `ignored` kèm lý do | |
+| C10 | Doanh thu của đơn lúc 00:30 giờ Việt Nam (17:30 UTC hôm trước) | Tính vào ngày Việt Nam, bỏ đơn từ chối, huỷ, hoàn | |
 
 ### 2.4. Nạp tồn đầu kỳ: `SeederTest` (5 test)
 
@@ -116,7 +119,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 
 Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải đáp án của công ty.
 
-### 2.6. Trang web và đăng nhập: `DashboardTest` (10 test)
+### 2.6. Trang web và đăng nhập: `DashboardTest` (11 test)
 
 | Mã | Case | Kết quả mong đợi | Ghi chú |
 |---|---|---|---|
@@ -130,18 +133,57 @@ Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải
 | F08 | Có 26 đơn | Chia thành 2 trang | |
 | F09 | Doanh thu | Theo ngày Việt Nam, bỏ đơn từ chối, huỷ, hoàn | |
 | F10 | Mã đơn chứa mã HTML | Hiện thành chữ, không chạy | |
+| F11 | Trang đơn bị từ chối với dữ liệu mẫu | Đủ 23 dòng, lý do từng đơn khớp `expected.json` | |
 
-## 3. Kiểm tra chạy song song (làm thủ công)
+### 2.7. So với `tests/expected.json`: `GoldenTest` (14 test)
 
-Unit test chạy trong một tiến trình nên phần này chạy riêng, không nằm trong `php artisan test`.
+`expected.json` được tính bằng một chương trình Python đọc thẳng file gốc, không lấy từ kết quả
+của dự án và không phải đáp án của công ty.
+
+| Mã | Case | Kết quả mong đợi |
+|---|---|---|
+| H01 | Kích thước của `expected.json` | 250 sự kiện, 40 dòng tồn, 23 đơn từ chối, 12 bản trùng, 4 cảnh báo |
+| H02 | Nạp toàn bộ dữ liệu | Khớp từng dòng tồn, từng đơn từ chối (giờ, lý do), bản trùng, cảnh báo, doanh thu theo ngày |
+| H03 | Nạp hai lần | Kết quả và số dòng sổ kho không đổi |
+| H04 | Đọc 3 file theo cả 6 thứ tự | Kết quả không đổi |
+| H05 | Đảo ngược các lượt trong từng file | Kết quả không đổi |
+| H06 | Sau từng sự kiện trong 250 sự kiện | Không tồn âm; tồn = đầu kỳ + tổng `stock_movements` |
+| H07 | Ghi tồn âm thẳng vào database bằng 3 cách | Database từ chối |
+
+Thứ tự 3 file nằm cố định trong lệnh `orders:import`, nên H04 tự gộp và sắp xếp giống lệnh đó
+rồi gọi `OrderProcessor`.
+
+## 3. Kiểm tra chạy song song
+
+G04 và G05 nằm trong `php artisan test` (`ConcurrencyTest`): chạy hai lệnh `orders:import` thật, giữ khoá
+tồn tới khi cả hai cùng chờ rồi mới thả. G01 đến G03 làm thủ công.
 
 | Mã | Case | Kết quả | |
 |---|---|---|---|
 | G01 | 3 lệnh nạp dữ liệu mẫu cùng lúc | Tồn và số đơn giống hệt chạy một lần | Đạt |
 | G02 | 4 tiến trình cùng gửi một đơn rồi cùng huỷ, lặp 30 lần | 30 đơn, trừ 30 lần, cộng lại 30 lần | Đạt |
 | G03 | 4 tiến trình tranh 3 sản phẩm cuối | Đúng 3 đơn được nhận, tồn về 0 | Đạt |
+| G04 | 2 tiến trình cùng xử lý một đơn | Trừ tồn một lần | Đạt |
+| G05 | 2 đơn tranh SP005 cuối cùng | 1 đơn được nhận, 1 đơn bị từ chối, tồn về 0 | Đạt |
 
-## 4. Chưa kiểm tra
+## 4. Cố tình phá quy tắc (mutation test thủ công)
 
-- Chạy trên Supabase và build `Dockerfile`.
+Phá từng quy tắc trong code, chạy cả 152 test rồi hoàn tác. Mọi lần phá đều bị phát hiện.
+
+| Quy tắc bị phá | Cách phá | Test đỏ | Nhóm test đỏ |
+|---|---|---:|---|
+| Chặn trùng | Bỏ kiểm tra đơn đã có | 27 | Golden 10, SampleData 10, OrderProcessor 4, Dashboard 2, Concurrency 1 |
+| Chặn trùng | Đơn trùng vẫn trừ tồn | 21 | Golden 10, SampleData 6, OrderProcessor 3, Dashboard 2 |
+| Không cộng khi huỷ đơn bị từ chối | Cộng tồn cho cả đơn bị từ chối | 17 | Golden 9, SampleData 4, OrderProcessor 2, Dashboard 2 |
+| Giờ website +07:00 | Hiểu giờ website là UTC | 14 | Golden 9, ChannelAdapter 2, ImportOrders 2, Dashboard 1 |
+| Từ chối cả đơn | Vẫn trừ các mã còn đủ hàng | 14 | Golden 9, SampleData 4, OrderProcessor 1 |
+
+- Khi bỏ kiểm tra trùng, database vẫn chặn bằng `UNIQUE (channel, external_id)`: lệnh nạp báo lỗi và dừng,
+  không trừ tồn hai lần.
+- Khi sai giờ website, `SampleDataTest` không phát hiện được vì tồn cuối kỳ không đổi. Phải so giờ đặt,
+  lý do từ chối và doanh thu theo ngày mới thấy.
+
+## 5. Chưa có test tự động
+
+- Bản chạy trên Render và Supabase chỉ kiểm tra thủ công.
 - Giao diện trên trình duyệt chỉ xem thủ công, chưa có test tự động.

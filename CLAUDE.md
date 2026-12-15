@@ -15,7 +15,8 @@ Laravel 12, Blade, PostgreSQL. Nạp đơn 3 kênh, trừ/cộng tồn 2 kho, xe
 
 Mọi thời gian đổi về `Asia/Ho_Chi_Minh` trong `app/Channels` trước khi sắp xếp.
 Shopee là Unix timestamp (UTC), TikTok có sẵn múi giờ, Website không ghi múi giờ nên hiểu là giờ Việt Nam.
-Kết quả dữ liệu mẫu không đổi khi lệch múi giờ, nên phải kiểm tra giờ của từng đơn.
+Với dữ liệu mẫu, lệch múi giờ không làm đổi tồn cuối kỳ và số đơn bị từ chối, chỉ lộ ra ở giờ đặt,
+lý do từ chối và doanh thu theo ngày. Vì vậy phải so cả các phần này.
 
 ## Quy ước code
 
@@ -30,7 +31,8 @@ Kết quả dữ liệu mẫu không đổi khi lệch múi giờ, nên phải k
 
 - `php artisan test` và `vendor/bin/pint --test` phải đạt. Sửa lỗi nào thì thêm test cho lỗi đó.
 - Test xoá sạch database, nên `phpunit.xml` luôn trỏ về máy. Không đổi sang database trong `.env`.
-- Số liệu mẫu phải giữ nguyên: 23 đơn bị từ chối, 4 cảnh báo (xem `SampleDataTest`).
+- Số liệu mẫu phải giữ nguyên: 23 đơn bị từ chối, 4 cảnh báo (xem `SampleDataTest`, `GoldenTest`).
+- `tests/expected.json` tính bằng chương trình riêng. Test đỏ thì xem lại code, không sửa file này.
 
 ## An toàn
 
