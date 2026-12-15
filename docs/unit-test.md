@@ -7,6 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
+| Lần chạy mới nhất (16/12/2026) | 127 test: **127 đạt**, thêm E06 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -97,7 +98,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | D03 | Tạo tài khoản demo hai lần | Một tài khoản, mật khẩu được băm |
 | D04 | Không cấu hình tài khoản demo | Không tạo tài khoản |
 
-### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (5 test)
+### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (6 test)
 
 | Mã | Case | Kết quả mong đợi |
 |---|---|---|
@@ -106,6 +107,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | E03 | Cộng sổ `stock_movements` | Bằng tồn hiện tại |
 | E04 | Nạp lại toàn bộ lần hai | Tồn và số đơn không đổi |
 | E05 | Thiếu file | Không xử lý đơn nào |
+| E06 | SP005, SP011 chỉ có 3 cái mỗi kho | Cả 23 đơn bị từ chối đều do 2 mã này; 19 đơn có thêm mã đủ hàng nhưng không mã nào bị trừ tồn |
 
 Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải đáp án của công ty.
 

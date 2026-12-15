@@ -60,6 +60,26 @@ class SampleDataTest extends TestCase
         );
     }
 
+    /** SP005 và SP011 chỉ có 3 cái mỗi kho, dùng để thử luật từ chối cả đơn. */
+    public function test_rejections_come_only_from_sp005_and_sp011_and_take_nothing(): void
+    {
+        $scarce = ['SP005', 'SP011'];
+
+        $this->assertSame([3, 3, 3, 3], DB::table('stock_movements')
+            ->where('reason', 'opening')->whereIn('sku', $scarce)->pluck('delta')->all());
+
+        $rejected = Order::with('items')->where('status', 'rejected')->get();
+        $this->assertCount(23, $rejected);
+        foreach ($rejected as $order) {
+            $this->assertNotEmpty($order->shortages);
+            $this->assertSame([], array_diff(array_column($order->shortages, 'sku'), $scarce), $order->external_id);
+        }
+
+        // 19 đơn có cả mã đủ hàng: những mã đó cũng không được trừ.
+        $this->assertCount(19, $rejected->filter(fn ($o) => $o->items->whereNotIn('sku', $scarce)->isNotEmpty()));
+        $this->assertSame(0, DB::table('stock_movements')->whereIn('order_id', $rejected->pluck('id'))->count());
+    }
+
     public function test_alerts(): void
     {
         $this->assertSame(

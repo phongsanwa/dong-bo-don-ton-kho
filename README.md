@@ -137,6 +137,9 @@ Quy tắc giao cho AI ở [CLAUDE.md](CLAUDE.md).
 
 - Chọn Laravel thay cho phương án Angular mà AI đề xuất, duyệt phương án trước khi cho viết code.
 - Nêu rủi ro lệch múi giờ giữa 3 kênh và yêu cầu kiểm tra lại: giờ của 210 đơn đều đúng.
+- Nhận ra SP005 và SP011 chỉ có 3 cái mỗi kho và cả 23 đơn bị từ chối đều do hai mã này, yêu cầu
+  kiểm tra luật "từ chối cả đơn, không trừ phần nào". Kết quả: 19 đơn có thêm mã còn đủ hàng nhưng
+  không mã nào bị trừ tồn. Đã thêm test cho trường hợp này (E06).
 - Tạo và cấu hình GitHub, Supabase, Render; đăng nhập và thử tìm kiếm trên web thật.
 
 **Tổng thời gian thực làm:** _chưa điền_
