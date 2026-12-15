@@ -80,6 +80,19 @@ class SampleDataTest extends TestCase
         $this->assertSame(0, DB::table('stock_movements')->whereIn('order_id', $rejected->pluck('id'))->count());
     }
 
+    public function test_closing_rejected_orders_adds_nothing_back(): void
+    {
+        $expected = ['261200075SPX', '261200093SPX', '5800000042', '5800000061', 'WEB-0008'];
+
+        $this->assertSame($expected, DB::table('import_log')
+            ->where('result', 'ignored')->orderByRaw('external_id COLLATE "C"')->pluck('external_id')->all());
+
+        $orders = Order::whereIn('external_id', $expected)->get();
+        $this->assertCount(5, $orders);
+        $this->assertSame(['rejected'], $orders->pluck('status')->unique()->values()->all());
+        $this->assertSame(0, DB::table('stock_movements')->whereIn('order_id', $orders->pluck('id'))->count());
+    }
+
     public function test_alerts(): void
     {
         $this->assertSame(

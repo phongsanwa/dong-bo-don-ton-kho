@@ -140,6 +140,9 @@ Quy tắc giao cho AI ở [CLAUDE.md](CLAUDE.md).
 - Nhận ra SP005 và SP011 chỉ có 3 cái mỗi kho và cả 23 đơn bị từ chối đều do hai mã này, yêu cầu
   kiểm tra luật "từ chối cả đơn, không trừ phần nào". Kết quả: 19 đơn có thêm mã còn đủ hàng nhưng
   không mã nào bị trừ tồn. Đã thêm test cho trường hợp này (E06).
+- Nêu 4 đơn đã bị từ chối rồi mới huỷ/hoàn (`WEB-0008`, `5800000042`, `261200075SPX`, `261200093SPX`),
+  yêu cầu kiểm tra không được cộng tồn. Kết quả: cả 4 đơn đều đúng; AI tìm thêm đơn thứ năm cùng loại
+  là `5800000061`, cũng đúng. Đã thêm test cho cả 5 đơn (E07).
 - Tạo và cấu hình GitHub, Supabase, Render; đăng nhập và thử tìm kiếm trên web thật.
 
 **Tổng thời gian thực làm:** _chưa điền_
