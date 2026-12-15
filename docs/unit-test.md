@@ -7,7 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
-| Lần chạy mới nhất (16/12/2026) | 128 test: **128 đạt**, thêm E06, E07 |
+| Lần chạy mới nhất (16/12/2026) | 130 test: **130 đạt**, thêm E06 đến E09 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -98,7 +98,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | D03 | Tạo tài khoản demo hai lần | Một tài khoản, mật khẩu được băm |
 | D04 | Không cấu hình tài khoản demo | Không tạo tài khoản |
 
-### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (7 test)
+### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (9 test)
 
 | Mã | Case | Kết quả mong đợi |
 |---|---|---|
@@ -109,6 +109,8 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | E05 | Thiếu file | Không xử lý đơn nào |
 | E06 | SP005, SP011 chỉ có 3 cái mỗi kho | Cả 23 đơn bị từ chối đều do 2 mã này; 19 đơn có thêm mã đủ hàng nhưng không mã nào bị trừ tồn |
 | E07 | Huỷ/hoàn 5 đơn đã bị từ chối: `WEB-0008`, `5800000042`, `5800000061`, `261200075SPX`, `261200093SPX` | Vẫn là đơn bị từ chối, không cộng tồn |
+| E08 | 12 đơn gửi trùng, cách nhau từ 1 phút (`261200026SPX`) đến 30 phút (`WEB-0002`) | Mỗi đơn chỉ trừ tồn một lần |
+| E09 | Bản trùng của `5800000046` đến cùng lúc với đơn `5800000047` (17:10) | Bỏ qua bản trùng, vẫn nhận đơn kia |
 
 Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải đáp án của công ty.
 

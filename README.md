@@ -143,6 +143,9 @@ Quy tắc giao cho AI ở [CLAUDE.md](CLAUDE.md).
 - Nêu 4 đơn đã bị từ chối rồi mới huỷ/hoàn (`WEB-0008`, `5800000042`, `261200075SPX`, `261200093SPX`),
   yêu cầu kiểm tra không được cộng tồn. Kết quả: cả 4 đơn đều đúng; AI tìm thêm đơn thứ năm cùng loại
   là `5800000061`, cũng đúng. Đã thêm test cho cả 5 đơn (E07).
+- Nêu rủi ro đơn gửi trùng chỉ cách nhau 1 phút, và bản trùng của `5800000046` trùng đúng giờ với một đơn
+  khác. Kết quả: cả 12 đơn gửi trùng chỉ trừ tồn một lần; đơn cùng giờ là `5800000047` vẫn được nhận.
+  Đã thêm test cho hai trường hợp này (E08, E09).
 - Tạo và cấu hình GitHub, Supabase, Render; đăng nhập và thử tìm kiếm trên web thật.
 
 **Tổng thời gian thực làm:** _chưa điền_

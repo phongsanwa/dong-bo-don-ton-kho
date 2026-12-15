@@ -93,6 +93,42 @@ class SampleDataTest extends TestCase
         $this->assertSame(0, DB::table('stock_movements')->whereIn('order_id', $orders->pluck('id'))->count());
     }
 
+    /** Bản gửi trùng cách bản đầu từ 1 phút (261200026SPX) đến 30 phút (WEB-0002). */
+    public function test_orders_sent_twice_take_stock_once(): void
+    {
+        $codes = DB::table('import_log')->where('result', 'duplicate')->orderByRaw('external_id COLLATE "C"')->pluck('external_id')->all();
+
+        $this->assertSame([
+            '261200007SPX', '261200016SPX', '261200026SPX', '261200047SPX', '261200064SPX', '261200076SPX',
+            '5800000013', '5800000014', '5800000029', '5800000039', '5800000046', 'WEB-0002',
+        ], $codes);
+
+        $orders = Order::with('items')->whereIn('external_id', $codes)->get();
+        $this->assertCount(12, $orders);
+        foreach ($orders as $order) {
+            $this->assertEquals(
+                $order->items->pluck('qty', 'sku')->map(fn ($qty) => -$qty)->sortKeys()->all(),
+                DB::table('stock_movements')->where('order_id', $order->id)->where('reason', 'order')
+                    ->orderBy('sku')->pluck('delta', 'sku')->all(),
+                $order->external_id,
+            );
+        }
+    }
+
+    /** Bản trùng của 5800000046 đến đúng 17:10, cùng lúc với đơn mới 5800000047. */
+    public function test_duplicate_at_the_same_minute_does_not_hide_another_order(): void
+    {
+        $results = fn (string $code) => DB::table('import_log')->where('external_id', $code)->orderBy('id')->pluck('result')->all();
+
+        $this->assertSame(['accepted', 'duplicate'], $results('5800000046'));
+        $this->assertSame(['accepted'], $results('5800000047'));
+        $this->assertSame(
+            ['5800000046' => '16:50', '5800000047' => '17:10'],
+            Order::whereIn('external_id', ['5800000046', '5800000047'])->orderBy('external_id')->get()
+                ->mapWithKeys(fn ($o) => [$o->external_id => $o->ordered_at->format('H:i')])->all(),
+        );
+    }
+
     public function test_alerts(): void
     {
         $this->assertSame(
