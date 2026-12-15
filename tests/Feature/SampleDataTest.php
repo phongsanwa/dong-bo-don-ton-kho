@@ -1,0 +1,99 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Order;
+use Database\Seeders\InitialStockSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * Chạy toàn bộ dữ liệu mẫu. Số đối chiếu lấy từ một bản mô phỏng viết riêng
+ * bằng JavaScript, không phải đáp án của công ty.
+ */
+class SampleDataTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const FINAL_STOCK = [ // HN, HCM
+        'SP001' => [18, 24], 'SP002' => [36, 16], 'SP003' => [20, 14], 'SP004' => [24, 36],
+        'SP005' => [0, 0], 'SP006' => [39, 39], 'SP007' => [32, 42], 'SP008' => [27, 25],
+        'SP009' => [40, 36], 'SP010' => [11, 32], 'SP011' => [0, 0], 'SP012' => [37, 26],
+        'SP013' => [30, 11], 'SP014' => [19, 16], 'SP015' => [14, 29], 'SP016' => [35, 35],
+        'SP017' => [20, 24], 'SP018' => [16, 15], 'SP019' => [16, 9], 'SP020' => [18, 31],
+    ];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(InitialStockSeeder::class);
+        $this->artisan('orders:import')->assertSuccessful();
+    }
+
+    private function stock(): array
+    {
+        $stock = [];
+        foreach (DB::table('inventory')->orderBy('sku')->get() as $row) {
+            $stock[$row->sku][$row->warehouse === 'HN' ? 0 : 1] = $row->qty;
+        }
+
+        return array_map(function ($pair) {
+            ksort($pair);
+
+            return $pair;
+        }, $stock);
+    }
+
+    public function test_final_stock_and_results(): void
+    {
+        $this->assertSame(self::FINAL_STOCK, $this->stock());
+
+        $this->assertEquals(
+            ['accepted' => 187, 'rejected' => 23, 'duplicate' => 12, 'restocked' => 23, 'ignored' => 5],
+            DB::table('import_log')->selectRaw('result, COUNT(*) AS n')->groupBy('result')->pluck('n', 'result')->all(),
+        );
+        $this->assertEquals(
+            ['accepted' => 164, 'rejected' => 23, 'cancelled' => 16, 'returned' => 7],
+            Order::selectRaw('status, COUNT(*) AS n')->groupBy('status')->pluck('n', 'status')->all(),
+        );
+    }
+
+    public function test_alerts(): void
+    {
+        $this->assertSame(
+            ['SP005 HCM', 'SP005 HN', 'SP011 HCM', 'SP011 HN'],
+            DB::table('low_stock')->orderBy('sku')->orderBy('warehouse')->get()->map(fn ($r) => "{$r->sku} {$r->warehouse}")->all(),
+        );
+    }
+
+    public function test_ledger_matches_stock(): void
+    {
+        $mismatches = DB::select(<<<'SQL'
+            SELECT i.sku FROM inventory i
+            LEFT JOIN stock_movements m USING (sku, warehouse)
+            GROUP BY i.sku, i.warehouse, i.qty
+            HAVING i.qty <> COALESCE(SUM(m.delta), 0)
+        SQL);
+
+        $this->assertSame([], $mismatches);
+    }
+
+    public function test_running_everything_again_changes_nothing(): void
+    {
+        $this->seed(InitialStockSeeder::class);
+        $this->artisan('orders:import')->assertSuccessful();
+
+        $this->assertSame(self::FINAL_STOCK, $this->stock());
+        $this->assertSame(210, Order::count());
+    }
+
+    public function test_missing_file_processes_nothing(): void
+    {
+        $before = DB::table('import_log')->count();
+
+        $this->artisan('orders:import', ['dir' => __DIR__])->assertFailed();
+        $this->assertSame($before, DB::table('import_log')->count());
+    }
+}

@@ -1,0 +1,182 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Channels\EventType;
+use App\Channels\OrderEvent;
+use App\Models\Order;
+use App\Services\OrderProcessor;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
+use Tests\TestCase;
+
+class OrderProcessorTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        DB::table('products')->insert([
+            ['sku' => 'A', 'name' => 'Sản phẩm A', 'price' => 100],
+            ['sku' => 'B', 'name' => 'Sản phẩm B', 'price' => 200],
+        ]);
+        DB::table('inventory')->insert([
+            ['sku' => 'A', 'warehouse' => 'HN', 'qty' => 10, 'min_qty' => 5],
+            ['sku' => 'A', 'warehouse' => 'HCM', 'qty' => 10, 'min_qty' => 5],
+            ['sku' => 'B', 'warehouse' => 'HN', 'qty' => 1, 'min_qty' => 0],
+        ]);
+    }
+
+    /** @param array<string, int> $items */
+    private function send(EventType $type, array $items, string $id = 'D1', string $channel = 'web'): string
+    {
+        $lines = [];
+        foreach ($items as $sku => $qty) {
+            $lines[] = ['sku' => $sku, 'qty' => $qty, 'price' => 100];
+        }
+
+        return $this->sendLines($type, $lines, $id, $channel);
+    }
+
+    private function sendLines(EventType $type, array $lines, string $id = 'D1', string $channel = 'web'): string
+    {
+        return app(OrderProcessor::class)->process(new OrderEvent(
+            $channel, $id, $type, 'HN', CarbonImmutable::parse('2026-12-01 09:00'), $lines, ['id' => $id],
+        ));
+    }
+
+    private function qty(string $sku, string $warehouse = 'HN'): int
+    {
+        return DB::table('inventory')->where(['sku' => $sku, 'warehouse' => $warehouse])->value('qty');
+    }
+
+    public function test_new_order_takes_stock_from_its_own_warehouse_only(): void
+    {
+        $this->assertSame('accepted', $this->send(EventType::New, ['A' => 3]));
+        $this->assertSame(7, $this->qty('A'));
+        $this->assertSame(10, $this->qty('A', 'HCM'));
+    }
+
+    public function test_duplicate_order_takes_stock_once(): void
+    {
+        $this->send(EventType::New, ['A' => 3]);
+
+        $this->assertSame('duplicate', $this->send(EventType::New, ['A' => 3]));
+        $this->assertSame(7, $this->qty('A'));
+        $this->assertSame(1, Order::count());
+    }
+
+    public function test_same_code_on_another_channel_is_another_order(): void
+    {
+        $this->send(EventType::New, ['A' => 3], channel: 'web');
+
+        $this->assertSame('accepted', $this->send(EventType::New, ['A' => 3], channel: 'shopee'));
+        $this->assertSame(4, $this->qty('A'));
+    }
+
+    public function test_order_is_rejected_whole_when_one_line_is_short(): void
+    {
+        $this->assertSame('rejected', $this->send(EventType::New, ['A' => 3, 'B' => 2]));
+
+        $this->assertSame(10, $this->qty('A'));
+        $this->assertSame(1, $this->qty('B'));
+        $this->assertSame([['need' => 2, 'sku' => 'B', 'available' => 1]], array_map(
+            fn ($s) => ['need' => $s['need'], 'sku' => $s['sku'], 'available' => $s['available']],
+            Order::first()->shortages,
+        ));
+        $this->assertDatabaseHas('import_log', ['result' => 'rejected', 'reason' => 'Không đủ tồn: B cần 2, còn 1']);
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_rejected_order_stays_rejected_when_sent_again(): void
+    {
+        $this->send(EventType::New, ['B' => 2]);
+        DB::table('inventory')->where('sku', 'B')->update(['qty' => 50]);
+
+        $this->assertSame('duplicate', $this->send(EventType::New, ['B' => 2]));
+        $this->assertSame(50, $this->qty('B'));
+    }
+
+    public function test_order_can_take_the_last_unit(): void
+    {
+        $this->assertSame('accepted', $this->send(EventType::New, ['B' => 1]));
+        $this->assertSame(0, $this->qty('B'));
+    }
+
+    public function test_same_sku_on_two_lines_is_checked_as_a_total(): void
+    {
+        $line = ['sku' => 'A', 'qty' => 6, 'price' => 100];
+
+        $this->assertSame('rejected', $this->sendLines(EventType::New, [$line, $line]));
+        $this->assertSame(10, $this->qty('A'));
+    }
+
+    public function test_cancel_and_return_restock_exactly_once(): void
+    {
+        foreach ([EventType::Cancelled, EventType::Returned] as $type) {
+            $this->send(EventType::New, ['A' => 3], $type->value);
+
+            $this->assertSame('restocked', $this->send($type, ['A' => 3], $type->value));
+            $this->assertSame('ignored', $this->send($type, ['A' => 3], $type->value));
+            $this->assertSame(10, $this->qty('A'));
+            $this->assertDatabaseHas('orders', ['external_id' => $type->value, 'status' => $type->value]);
+        }
+    }
+
+    public function test_return_after_cancel_does_not_restock_again(): void
+    {
+        $this->send(EventType::New, ['A' => 3]);
+        $this->send(EventType::Cancelled, ['A' => 3]);
+
+        $this->assertSame('ignored', $this->send(EventType::Returned, ['A' => 3]));
+        $this->assertSame(10, $this->qty('A'));
+    }
+
+    public function test_cancelling_a_rejected_order_does_not_restock(): void
+    {
+        $this->send(EventType::New, ['B' => 2]);
+
+        $this->assertSame('ignored', $this->send(EventType::Cancelled, ['B' => 2]));
+        $this->assertSame(1, $this->qty('B'));
+        $this->assertDatabaseHas('orders', ['status' => 'rejected']);
+    }
+
+    public function test_cancelling_an_unknown_order_does_not_restock(): void
+    {
+        $this->assertSame('ignored', $this->send(EventType::Cancelled, ['A' => 3]));
+        $this->assertSame(10, $this->qty('A'));
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_unknown_sku_changes_nothing(): void
+    {
+        try {
+            $this->send(EventType::New, ['A' => 1, 'LA' => 1]);
+            $this->fail('Phải báo lỗi với mã lạ');
+        } catch (InvalidArgumentException) {
+            $this->assertSame(10, $this->qty('A'));
+            $this->assertSame(0, Order::count());
+        }
+    }
+
+    public function test_database_refuses_negative_stock(): void
+    {
+        $this->expectException(QueryException::class);
+
+        DB::table('inventory')->where('sku', 'B')->update(['qty' => -1]);
+    }
+
+    public function test_alert_appears_below_minimum_per_warehouse(): void
+    {
+        $this->send(EventType::New, ['A' => 5]);
+        $this->assertDatabaseCount('low_stock', 0); // còn 5, đúng bằng mức tối thiểu
+
+        $this->send(EventType::New, ['A' => 1], 'D2');
+        $this->assertSame([['A', 'HN', 4]], DB::table('low_stock')->get()->map(fn ($r) => [$r->sku, $r->warehouse, $r->qty])->all());
+    }
+}

@@ -1,0 +1,2083 @@
+[
+  {
+    "data": {
+      "order_id": "5800000001",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-01T13:05:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP005",
+          "quantity": 2,
+          "sale_price": "3290000"
+        },
+        {
+          "seller_sku": "SP015",
+          "quantity": 1,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000002",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-01T16:27:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP014",
+          "quantity": 2,
+          "sale_price": "990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000003",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-01T16:49:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP010",
+          "quantity": 2,
+          "sale_price": "2490000"
+        },
+        {
+          "seller_sku": "SP002",
+          "quantity": 1,
+          "sale_price": "3990000"
+        },
+        {
+          "seller_sku": "SP009",
+          "quantity": 1,
+          "sale_price": "1690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000004",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-01T17:46:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP013",
+          "quantity": 1,
+          "sale_price": "2790000"
+        },
+        {
+          "seller_sku": "SP001",
+          "quantity": 1,
+          "sale_price": "2990000"
+        },
+        {
+          "seller_sku": "SP017",
+          "quantity": 1,
+          "sale_price": "1590000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000005",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-01T18:04:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP008",
+          "quantity": 3,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000006",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-01T18:52:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP010",
+          "quantity": 3,
+          "sale_price": "2490000"
+        },
+        {
+          "seller_sku": "SP013",
+          "quantity": 2,
+          "sale_price": "2790000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000007",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-01T19:55:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP012",
+          "quantity": 1,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000008",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-01T23:30:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP020",
+          "quantity": 2,
+          "sale_price": "1890000"
+        },
+        {
+          "seller_sku": "SP004",
+          "quantity": 1,
+          "sale_price": "1490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000009",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T04:15:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP008",
+          "quantity": 1,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000010",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T05:43:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP010",
+          "quantity": 3,
+          "sale_price": "2490000"
+        },
+        {
+          "seller_sku": "SP004",
+          "quantity": 3,
+          "sale_price": "1490000"
+        },
+        {
+          "seller_sku": "SP006",
+          "quantity": 3,
+          "sale_price": "5490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000011",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T06:20:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP003",
+          "quantity": 1,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP010",
+          "quantity": 3,
+          "sale_price": "2490000"
+        },
+        {
+          "seller_sku": "SP012",
+          "quantity": 2,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000012",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T11:43:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP009",
+          "quantity": 2,
+          "sale_price": "1690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000013",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T17:12:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP002",
+          "quantity": 2,
+          "sale_price": "3990000"
+        },
+        {
+          "seller_sku": "SP001",
+          "quantity": 1,
+          "sale_price": "2990000"
+        },
+        {
+          "seller_sku": "SP006",
+          "quantity": 1,
+          "sale_price": "5490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000013",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T17:15:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP002",
+          "quantity": 2,
+          "sale_price": "3990000"
+        },
+        {
+          "seller_sku": "SP001",
+          "quantity": 1,
+          "sale_price": "2990000"
+        },
+        {
+          "seller_sku": "SP006",
+          "quantity": 1,
+          "sale_price": "5490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000014",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T18:13:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP007",
+          "quantity": 1,
+          "sale_price": "2190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000014",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T18:29:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP007",
+          "quantity": 1,
+          "sale_price": "2190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000015",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T18:46:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP012",
+          "quantity": 1,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000016",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-02T19:59:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP015",
+          "quantity": 3,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000017",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T03:57:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP009",
+          "quantity": 3,
+          "sale_price": "1690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000018",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T06:06:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP014",
+          "quantity": 2,
+          "sale_price": "990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000019",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T06:56:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP004",
+          "quantity": 1,
+          "sale_price": "1490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000020",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T09:32:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP015",
+          "quantity": 1,
+          "sale_price": "390000"
+        },
+        {
+          "seller_sku": "SP006",
+          "quantity": 1,
+          "sale_price": "5490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000021",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T09:48:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP013",
+          "quantity": 1,
+          "sale_price": "2790000"
+        },
+        {
+          "seller_sku": "SP006",
+          "quantity": 2,
+          "sale_price": "5490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000022",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T11:26:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP019",
+          "quantity": 1,
+          "sale_price": "2390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000023",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T12:39:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP009",
+          "quantity": 1,
+          "sale_price": "1690000"
+        },
+        {
+          "seller_sku": "SP001",
+          "quantity": 3,
+          "sale_price": "2990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000024",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T12:44:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP011",
+          "quantity": 1,
+          "sale_price": "2290000"
+        },
+        {
+          "seller_sku": "SP006",
+          "quantity": 3,
+          "sale_price": "5490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000025",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T13:44:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP017",
+          "quantity": 1,
+          "sale_price": "1590000"
+        },
+        {
+          "seller_sku": "SP016",
+          "quantity": 1,
+          "sale_price": "1190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000026",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T14:52:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP001",
+          "quantity": 3,
+          "sale_price": "2990000"
+        },
+        {
+          "seller_sku": "SP003",
+          "quantity": 3,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000026",
+      "status": "CANCELLED",
+      "update_time": "2026-12-03T16:52:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP001",
+          "quantity": 3,
+          "sale_price": "2990000"
+        },
+        {
+          "seller_sku": "SP003",
+          "quantity": 3,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000027",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T18:32:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP005",
+          "quantity": 2,
+          "sale_price": "3290000"
+        },
+        {
+          "seller_sku": "SP013",
+          "quantity": 3,
+          "sale_price": "2790000"
+        },
+        {
+          "seller_sku": "SP019",
+          "quantity": 1,
+          "sale_price": "2390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000028",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T18:38:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP018",
+          "quantity": 2,
+          "sale_price": "690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000029",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T19:25:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP010",
+          "quantity": 3,
+          "sale_price": "2490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000029",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T19:34:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP010",
+          "quantity": 3,
+          "sale_price": "2490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000030",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T20:38:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP016",
+          "quantity": 2,
+          "sale_price": "1190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000031",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T21:25:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP003",
+          "quantity": 3,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000032",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-03T21:49:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP008",
+          "quantity": 2,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP007",
+          "quantity": 1,
+          "sale_price": "2190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000029",
+      "status": "CANCELLED",
+      "update_time": "2026-12-03T23:25:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP010",
+          "quantity": 3,
+          "sale_price": "2490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000033",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T00:17:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP012",
+          "quantity": 1,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP015",
+          "quantity": 1,
+          "sale_price": "390000"
+        },
+        {
+          "seller_sku": "SP014",
+          "quantity": 1,
+          "sale_price": "990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000034",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T00:41:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP017",
+          "quantity": 1,
+          "sale_price": "1590000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000035",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T01:59:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP009",
+          "quantity": 2,
+          "sale_price": "1690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000036",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T02:19:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP011",
+          "quantity": 2,
+          "sale_price": "2290000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000037",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T04:44:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP002",
+          "quantity": 2,
+          "sale_price": "3990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000038",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T05:51:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP012",
+          "quantity": 1,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP011",
+          "quantity": 1,
+          "sale_price": "2290000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000039",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T06:15:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP013",
+          "quantity": 3,
+          "sale_price": "2790000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000039",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T06:17:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP013",
+          "quantity": 3,
+          "sale_price": "2790000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000031",
+      "status": "CANCELLED",
+      "update_time": "2026-12-04T06:25:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP003",
+          "quantity": 3,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000040",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T07:07:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP014",
+          "quantity": 3,
+          "sale_price": "990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000041",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T07:15:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP003",
+          "quantity": 1,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP014",
+          "quantity": 1,
+          "sale_price": "990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000042",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T07:54:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP005",
+          "quantity": 1,
+          "sale_price": "3290000"
+        },
+        {
+          "seller_sku": "SP018",
+          "quantity": 1,
+          "sale_price": "690000"
+        },
+        {
+          "seller_sku": "SP011",
+          "quantity": 2,
+          "sale_price": "2290000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000037",
+      "status": "CANCELLED",
+      "update_time": "2026-12-04T08:44:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP002",
+          "quantity": 2,
+          "sale_price": "3990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000043",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T09:26:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP020",
+          "quantity": 1,
+          "sale_price": "1890000"
+        },
+        {
+          "seller_sku": "SP005",
+          "quantity": 3,
+          "sale_price": "3290000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000044",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T09:38:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP019",
+          "quantity": 2,
+          "sale_price": "2390000"
+        },
+        {
+          "seller_sku": "SP013",
+          "quantity": 2,
+          "sale_price": "2790000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000030",
+      "status": "CANCELLED",
+      "update_time": "2026-12-04T11:38:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP016",
+          "quantity": 2,
+          "sale_price": "1190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000045",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T11:50:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP014",
+          "quantity": 2,
+          "sale_price": "990000"
+        },
+        {
+          "seller_sku": "SP009",
+          "quantity": 1,
+          "sale_price": "1690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000046",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T16:50:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP015",
+          "quantity": 3,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000047",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T17:10:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP012",
+          "quantity": 1,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000046",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T17:10:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP015",
+          "quantity": 3,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000048",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T18:03:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP004",
+          "quantity": 2,
+          "sale_price": "1490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000049",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T18:56:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP019",
+          "quantity": 1,
+          "sale_price": "2390000"
+        },
+        {
+          "seller_sku": "SP018",
+          "quantity": 1,
+          "sale_price": "690000"
+        },
+        {
+          "seller_sku": "SP002",
+          "quantity": 2,
+          "sale_price": "3990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000050",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-04T19:20:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP007",
+          "quantity": 1,
+          "sale_price": "2190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000051",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T00:18:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP015",
+          "quantity": 1,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000052",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T00:53:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP005",
+          "quantity": 1,
+          "sale_price": "3290000"
+        },
+        {
+          "seller_sku": "SP015",
+          "quantity": 2,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000053",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T00:56:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP002",
+          "quantity": 1,
+          "sale_price": "3990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000054",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T01:10:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP020",
+          "quantity": 2,
+          "sale_price": "1890000"
+        },
+        {
+          "seller_sku": "SP002",
+          "quantity": 1,
+          "sale_price": "3990000"
+        },
+        {
+          "seller_sku": "SP017",
+          "quantity": 2,
+          "sale_price": "1590000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000055",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T02:00:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP004",
+          "quantity": 1,
+          "sale_price": "1490000"
+        },
+        {
+          "seller_sku": "SP019",
+          "quantity": 1,
+          "sale_price": "2390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000056",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T02:55:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP016",
+          "quantity": 1,
+          "sale_price": "1190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000057",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T03:25:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP015",
+          "quantity": 1,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000057",
+      "status": "CANCELLED",
+      "update_time": "2026-12-05T05:25:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP015",
+          "quantity": 1,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000058",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T05:56:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP009",
+          "quantity": 1,
+          "sale_price": "1690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000048",
+      "status": "CANCELLED",
+      "update_time": "2026-12-05T06:03:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP004",
+          "quantity": 2,
+          "sale_price": "1490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000059",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T07:07:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP016",
+          "quantity": 2,
+          "sale_price": "1190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000060",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T08:05:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP007",
+          "quantity": 2,
+          "sale_price": "2190000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000052",
+      "status": "CANCELLED",
+      "update_time": "2026-12-05T09:53:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP005",
+          "quantity": 1,
+          "sale_price": "3290000"
+        },
+        {
+          "seller_sku": "SP015",
+          "quantity": 2,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000061",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T12:16:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP008",
+          "quantity": 1,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP005",
+          "quantity": 2,
+          "sale_price": "3290000"
+        },
+        {
+          "seller_sku": "SP018",
+          "quantity": 1,
+          "sale_price": "690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000062",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T13:47:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP014",
+          "quantity": 3,
+          "sale_price": "990000"
+        },
+        {
+          "seller_sku": "SP003",
+          "quantity": 3,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP010",
+          "quantity": 2,
+          "sale_price": "2490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000063",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T13:54:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP014",
+          "quantity": 3,
+          "sale_price": "990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000064",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T14:22:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP002",
+          "quantity": 1,
+          "sale_price": "3990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000065",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T16:52:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP003",
+          "quantity": 2,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP006",
+          "quantity": 1,
+          "sale_price": "5490000"
+        },
+        {
+          "seller_sku": "SP012",
+          "quantity": 2,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000007",
+      "status": "RETURN_COMPLETED",
+      "update_time": "2026-12-05T19:55:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP012",
+          "quantity": 1,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000061",
+      "status": "CANCELLED",
+      "update_time": "2026-12-05T20:16:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP008",
+          "quantity": 1,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP005",
+          "quantity": 2,
+          "sale_price": "3290000"
+        },
+        {
+          "seller_sku": "SP018",
+          "quantity": 1,
+          "sale_price": "690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000066",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T21:53:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP012",
+          "quantity": 2,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP018",
+          "quantity": 1,
+          "sale_price": "690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000067",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-05T22:48:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP013",
+          "quantity": 1,
+          "sale_price": "2790000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000068",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-06T02:12:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP019",
+          "quantity": 2,
+          "sale_price": "2390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000069",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-06T02:23:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP002",
+          "quantity": 3,
+          "sale_price": "3990000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000070",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-06T10:27:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP005",
+          "quantity": 1,
+          "sale_price": "3290000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000071",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-06T15:19:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP005",
+          "quantity": 3,
+          "sale_price": "3290000"
+        },
+        {
+          "seller_sku": "SP003",
+          "quantity": 3,
+          "sale_price": "890000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000072",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-06T15:41:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP010",
+          "quantity": 3,
+          "sale_price": "2490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000073",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-06T15:57:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP002",
+          "quantity": 3,
+          "sale_price": "3990000"
+        },
+        {
+          "seller_sku": "SP019",
+          "quantity": 2,
+          "sale_price": "2390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000074",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-07T01:35:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP003",
+          "quantity": 3,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP015",
+          "quantity": 2,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000075",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-07T04:37:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP004",
+          "quantity": 1,
+          "sale_price": "1490000"
+        },
+        {
+          "seller_sku": "SP001",
+          "quantity": 2,
+          "sale_price": "2990000"
+        },
+        {
+          "seller_sku": "SP018",
+          "quantity": 1,
+          "sale_price": "690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000076",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-07T06:12:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP012",
+          "quantity": 1,
+          "sale_price": "890000"
+        },
+        {
+          "seller_sku": "SP018",
+          "quantity": 1,
+          "sale_price": "690000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000077",
+      "status": "AWAITING_SHIPMENT",
+      "update_time": "2026-12-07T07:09:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP020",
+          "quantity": 1,
+          "sale_price": "1890000"
+        },
+        {
+          "seller_sku": "SP004",
+          "quantity": 3,
+          "sale_price": "1490000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000051",
+      "status": "RETURN_COMPLETED",
+      "update_time": "2026-12-08T00:18:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hồ Chí Minh"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP015",
+          "quantity": 1,
+          "sale_price": "390000"
+        }
+      ]
+    }
+  },
+  {
+    "data": {
+      "order_id": "5800000042",
+      "status": "RETURN_COMPLETED",
+      "update_time": "2026-12-09T07:54:00+07:00",
+      "fulfillment": {
+        "warehouse": {
+          "name": "Kho Hà Nội"
+        }
+      },
+      "line_items": [
+        {
+          "seller_sku": "SP005",
+          "quantity": 1,
+          "sale_price": "3290000"
+        },
+        {
+          "seller_sku": "SP018",
+          "quantity": 1,
+          "sale_price": "690000"
+        },
+        {
+          "seller_sku": "SP011",
+          "quantity": 2,
+          "sale_price": "2290000"
+        }
+      ]
+    }
+  }
+]
