@@ -93,9 +93,9 @@ tbody tr.is-rejected td:first-child { box-shadow: inset 5px 0 var(--reject); }
 .pagination a { padding: 5px 13px; border: 1px solid #aab4bc; border-radius: 3px; background: var(--label); text-decoration: none; }
 .pagination a:hover { border-color: var(--upright); }
 
-/* Đăng nhập: nhãn trắng treo dưới thanh kệ cam chạy ngang màn hình. */
-.login-page { min-height: 100vh; background: linear-gradient(var(--beam), var(--beam)) 0 18vh / 100% 14px no-repeat var(--upright); }
-.login { max-width: 400px; padding: calc(18vh + 14px) 16px 32px; }
+/* Đăng nhập: nhãn trắng trên nền xanh. */
+.login-page { min-height: 100vh; background: var(--upright); }
+.login { max-width: 400px; padding: 18vh 16px 32px; }
 .login .tag { padding: 24px 28px 28px; background: var(--label); }
 .login h1 { margin-bottom: 18px; font-size: 24px; }
 .login form { display: grid; gap: 14px; }
