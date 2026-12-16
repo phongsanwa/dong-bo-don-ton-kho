@@ -4,12 +4,12 @@
 
 | Mục | Nội dung |
 | :---- | :---- |
-| Phiên bản | 1.8 |
-| Ngày | 16/12/2026 |
-| Trạng thái | Bản nháp, chờ duyệt |
+| Phiên bản | 1.9 |
+| Ngày | 17/12/2026 |
+| Trạng thái | Đã duyệt |
 | Tác giả | Nguyễn Quốc Phong |
 | Nguồn yêu cầu | Đề bài và data/DOC\_TRUOC.md |
-| Tài liệu liên quan | Tài liệu thiết kế (CLAUDE.md), kế hoạch test (unit-test.md), README |
+| Tài liệu liên quan | Tài liệu thiết kế (DESIGN.md), kế hoạch test (unit-test.md), README |
 
 Tài liệu này mô tả hệ thống phải làm gì. Cách hiện thực (cấu trúc bảng, khoá giao dịch, framework) nằm trong tài liệu thiết kế. Bộ số liệu kiểm tra cụ thể nằm trong kế hoạch test.
 
@@ -26,6 +26,7 @@ Tài liệu này mô tả hệ thống phải làm gì. Cách hiện thực (c�
 | 1.6 | 16/12/2026 | Ghi kết quả đo NFR-03 và thử NFR-08 trên Render vào ma trận truy vết. Yêu cầu và hành vi của hệ thống không đổi. |
 | 1.7 | 16/12/2026 | Thêm trang Sự kiện bị bỏ qua: FR-19, AC-14; AC-12 áp dụng cho 6 trang dữ liệu. Quy tắc trừ và cộng tồn không đổi. |
 | 1.8 | 16/12/2026 | FR-14: thêm lọc theo ngày đặt. FR-18: số đơn trong ô doanh thu liên kết tới trang đơn hàng. Thêm AC-15. Cách tính doanh thu không đổi. |
+| 1.9 | 17/12/2026 | Đổi trạng thái thành Đã duyệt; tài liệu thiết kế là DESIGN.md. Yêu cầu và hành vi của hệ thống không đổi. |
 
 # Mục đích và phạm vi
 

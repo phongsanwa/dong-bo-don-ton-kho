@@ -132,7 +132,7 @@ từng bước theo câu lệnh của tôi, trình diff, tôi duyệt rồi mớ
 
 - Viết toàn bộ mã nguồn, giao diện, 177 test ([báo cáo](docs/unit-test.md)) và hai chương trình đối chiếu.
 - Đối chiếu thiết kế của tôi với code, chỉ ra chỗ khác nhau, rồi soạn thành DESIGN và sơ đồ.
-- Soạn README, CLAUDE.md, nội dung Facebook; cập nhật SRS 1.2–1.8 theo yêu cầu của tôi.
+- Soạn README, CLAUDE.md, nội dung Facebook; cập nhật SRS 1.2–1.9 theo yêu cầu của tôi.
 - Tìm ra lỗi đọc dữ liệu hỏng và đơn `5800000061` bị từ chối rồi mới huỷ.
 
 **Lỗi đã sửa và chỗ đã kiểm tra:**
