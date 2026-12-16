@@ -4,7 +4,7 @@
 
 | Mục | Nội dung |
 | :---- | :---- |
-| Phiên bản | 1.3 |
+| Phiên bản | 1.5 |
 | Ngày | 16/12/2026 |
 | Trạng thái | Bản nháp, chờ duyệt |
 | Tác giả | Nguyễn Quốc Phong |
@@ -17,9 +17,12 @@ Tài liệu này mô tả hệ thống phải làm gì. Cách hiện thực (c�
 
 | Phiên bản | Ngày | Nội dung |
 | :---- | :---- | :---- |
-| 1.1 | 16/12/2026 | Bản nháp. |
+| 1.0 | 16/12/2026 | Bản đầu tiên, viết sau khi hoàn thành bài để đối chiếu lại với mã nguồn. |
+| 1.1 | 16/12/2026 | Tách yêu cầu khỏi thiết kế; thêm vòng đời đơn, yêu cầu giao tiếp, phân quyền, yêu cầu phi chức năng có mục tiêu, tiêu chí nghiệm thu dạng Cho trước/Khi/Thì, ưu tiên và cách kiểm chứng, phạm vi cho bản production, mục duyệt. Bỏ yêu cầu bài đăng Facebook. |
 | 1.2 | 16/12/2026 | Sửa cho khớp hệ thống hiện tại: đủ 5 đơn bị từ chối có sự kiện huỷ hoặc hoàn; chốt AS-04 và cập nhật bảng chuyển trạng thái; viết lại FR-11, FR-12, FR-16, AC-06, AC-08; thêm AC-10; chuyển tồn trước và sau, lịch sử cảnh báo và nhật ký lượt nạp (NFR-07) sang phạm vi production; ghi rõ điều kiện đo của NFR-02; thêm cột hiển thị vào bảng trạng thái; ghi rõ hai chương trình đối chiếu; điền ma trận truy vết. |
 | 1.3 | 16/12/2026 | Sửa câu chữ FR-06, FR-07, FR-08, AC-01, AC-02 cho khớp AS-04 và bảng chuyển trạng thái. Hành vi của hệ thống không đổi. |
+| 1.4 | 16/12/2026 | Khôi phục dòng 1.0 và mô tả của 1.1 trong Lịch sử thay đổi; thêm AC-11, AC-12, AC-13 cho FR-05, FR-17, FR-18; ma trận truy vết thêm cột Tiêu chí nghiệm thu, dòng NFR-09 và lý do không có IF-02, IF-03, NFR-04, NFR-11; ghi rõ hai chương trình đối chiếu không mô phỏng AS-04. Hành vi của hệ thống không đổi. |
+| 1.5 | 16/12/2026 | Cập nhật ma trận truy vết theo các test mới cho AC-01, AC-04, AC-08, AC-09, AC-10, AC-13 và dòng 6, 7, 8, 12 của Bảng chuyển trạng thái. Yêu cầu và hành vi của hệ thống không đổi. |
 
 # Mục đích và phạm vi
 
@@ -212,12 +215,17 @@ Mỗi khoá đơn luôn ở đúng một trạng thái. Trạng thái chỉ đ�
 | AC-08 | Đã nạp toàn bộ dữ liệu một lần | Nạp lại cùng dữ liệu | Tồn, trạng thái đơn và danh sách mã đang dưới mức tối thiểu không đổi |
 | AC-09 | Sự kiện của 3 kênh với 3 định dạng thời gian | Hiển thị trên trang đơn hàng | Giờ hiển thị trùng giờ gốc theo giờ Việt Nam |
 | AC-10 | Sự kiện huỷ hoặc hoàn của một khoá đơn đã đến trước | Nhận sự kiện tạo của khoá đơn đó | Tồn không đổi; đơn ở trạng thái Huỷ trước khi tạo, hiển thị là Đã huỷ hoặc Đã hoàn |
+| AC-11 | Một lượt nạp có sự kiện mang mã sản phẩm, kho hoặc trạng thái lạ, lẫn với sự kiện hợp lệ | Nạp các sự kiện đó | Sự kiện lạ không làm đổi tồn, không tạo đơn, được ghi là không hợp lệ kèm lý do; các sự kiện hợp lệ vẫn được xử lý |
+| AC-12 | Người dùng chưa đăng nhập | Mở bất kỳ trang nào trong 5 trang dữ liệu | Được chuyển về trang đăng nhập, không thấy dữ liệu |
+| AC-13 | Một đơn đã trừ tồn, tạo ngày D, đang được tính vào doanh thu ngày D | Nhận sự kiện huỷ hoặc hoàn của đơn đó vào ngày khác | Doanh thu ngày D của kênh đó giảm đúng giá trị đơn; doanh thu ngày huỷ hoặc hoàn không đổi |
 
 ## Kết quả mong đợi trên dữ liệu mẫu
 
 Kế hoạch test dùng bộ dữ liệu mẫu của đề bài với các kết quả mong đợi sau. Số liệu được tính bằng hai chương trình độc lập với mã nguồn của hệ thống và hai chương trình cho cùng kết quả.
 
 Cả hai chương trình đều do AI viết, độc lập với nhau và không dùng code Laravel. Chương trình thứ nhất, verification/make\_expected.py, đã tạo ra tests/expected.json; chạy lại ngày 16/12/2026 cho ra file giống hệt. Chương trình thứ hai, verification/calc.py, chạy lại cùng ngày và khớp tests/expected.json ở tổng 250 sự kiện, 12 bản trùng, 40 dòng tồn cuối kỳ, 23 đơn bị từ chối (cả giờ, kho và số thiếu) và 4 mã đang dưới mức tối thiểu. calc.py không tính doanh thu.
+
+Giới hạn: cả hai chương trình không mô phỏng AS-04. Khi sự kiện huỷ hoặc hoàn đến trước, chúng bỏ qua sự kiện đó mà không ghi nhớ, nên sự kiện tạo đến sau vẫn bị trừ tồn, khác với hệ thống. Kết quả vẫn khớp vì dữ liệu mẫu không có trường hợp này. AS-04 được kiểm chứng riêng bằng test tự động (xem IF-05 trong Ma trận truy vết).
 
 | Chỉ số | Giá trị |
 | :---- | :---- |
@@ -252,46 +260,49 @@ Các hạng mục dưới đây cần có khi hệ thống chạy với sàn th�
 
 # Ma trận truy vết
 
+Ma trận không có IF-02, IF-03 và NFR-04 vì chỉ áp dụng ở production, và không có NFR-11 vì còn là đề xuất chưa chốt. Dấu “—” nghĩa là chưa có tiêu chí nghiệm thu riêng; với yêu cầu phi chức năng, dùng cột Mục tiêu ở bảng Yêu cầu phi chức năng.
+
 Trạng thái: đã đối chiếu với mã nguồn và bộ test ngày 16/12/2026. Tên lớp test nằm trong tests/Feature, riêng ChannelAdapterTest nằm trong tests/Unit. “Tay” là đã xem trên trình duyệt với bản chạy trên máy.
 
-| Yêu cầu | Thực hiện ở | Kiểm chứng bởi |
-| :---- | :---- | :---- |
-| FR-01 | InitialStockSeeder | SeederTest: test_products_and_opening_stock_are_loaded, test_bom_in_csv_files_does_not_break_the_first_column |
-| FR-02 | ChannelAdapter, ShopeeAdapter, TiktokAdapter, WebsiteAdapter | ChannelAdapterTest: test_three_channels_become_the_same_event, test_cancel_and_return_statuses, test_tiktok_time_in_another_timezone_is_converted |
-| FR-03 | ImportOrders::handle | ImportOrdersTest: test_earliest_order_across_channels_gets_the_last_unit, test_file_order_does_not_change_who_wins_a_tie; GoldenTest: test_order_of_the_three_files_does_not_matter |
-| FR-04 | OrderProcessor::log, bảng import_log | SampleDataTest: test_original_content_of_every_event_is_kept (cả 250 sự kiện); ImportOrdersTest: test_bad_entries_are_logged_and_the_rest_still_runs (sự kiện lỗi); OrderProcessorTest: test_every_delivery_is_logged |
-| FR-05 | ChannelAdapter::build, OrderProcessor::logInvalid | ImportOrdersTest: test_unknown_sku_warehouse_and_status_are_logged_for_every_channel, test_bad_entries_are_logged_and_the_rest_still_runs |
-| FR-06 | OrderProcessor::handleNew, moveStock | OrderProcessorTest: test_new_order_takes_stock_from_its_own_warehouse_only, test_order_can_take_the_last_unit |
-| FR-07 | OrderProcessor::handleNew | OrderProcessorTest: test_duplicate_order_takes_stock_once, test_same_code_on_another_channel_is_another_order; SampleDataTest: test_orders_sent_twice_take_stock_once |
-| FR-08 | OrderProcessor::handleNew, cột orders.shortages | OrderProcessorTest: test_order_is_rejected_whole_when_one_line_is_short, test_every_short_sku_is_listed |
-| FR-09 | OrderProcessor::handleClose, moveStock | OrderProcessorTest: test_cancel_and_return_restock_exactly_once, test_restock_uses_what_was_taken_not_what_the_cancel_says |
-| FR-10 | OrderProcessor::handleClose | OrderProcessorTest: test_cancelling_a_rejected_order_does_not_restock, test_returning_a_rejected_order_does_not_restock, test_cancelling_an_unknown_order_does_not_restock; SampleDataTest: test_closing_rejected_orders_adds_nothing_back |
-| FR-11 | OrderProcessor::moveStock, bảng stock_movements | OrderProcessorTest: test_ledger_records_each_change |
-| FR-12 | View low_stock | OrderProcessorTest: test_alert_appears_below_minimum_per_warehouse, test_alert_disappears_after_restock; SampleDataTest: test_alerts |
-| FR-13 | DashboardController::inventory, pages/inventory.blade.php | DashboardTest: test_pages_show_imported_data; Tay: phần làm nổi dòng thiếu |
-| FR-14 | DashboardController::orders, pages/orders.blade.php | DashboardTest: test_orders_can_be_filtered_by_each_field, test_orders_are_split_into_pages; Tay: giờ hiển thị |
-| FR-15 | DashboardController::rejected, pages/rejected.blade.php | DashboardTest: test_rejected_page_lists_every_rejected_order_with_its_reason |
-| FR-16 | DashboardController::alerts, pages/alerts.blade.php | DashboardTest: test_pages_show_imported_data; Tay: các cột của bảng |
-| FR-17 | routes/web.php (middleware auth), LoginController | DashboardTest: test_guests_are_sent_to_login, test_login_and_logout |
-| FR-18 | View revenue_daily, DashboardController::revenue | DashboardTest: test_revenue_counts_only_active_orders_by_vietnam_day; GoldenTest: test_sample_data_gives_the_expected_result |
-| BR-01 | Khoá dòng tồn trong OrderProcessor::handleNew; ràng buộc inventory_qty_not_negative | GoldenTest: test_database_refuses_negative_stock, test_stock_matches_the_ledger_after_every_event |
-| BR-02 | OrderProcessor::handleNew; khoá duy nhất (channel, external_id) của bảng orders | OrderProcessorTest: test_duplicate_order_takes_stock_once, test_new_order_sent_again_after_cancel_does_not_take_stock, test_database_refuses_two_orders_with_the_same_code |
-| BR-03 | OrderProcessor::handleClose | OrderProcessorTest: test_cancel_and_return_restock_exactly_once, test_return_after_cancel_does_not_restock_again |
-| BR-04 | OrderProcessor::moveStock, InitialStockSeeder | SampleDataTest: test_ledger_matches_stock; GoldenTest: test_stock_matches_the_ledger_after_every_event |
-| BR-05 | DB::transaction trong OrderProcessor::process | OrderProcessorTest: test_failure_midway_rolls_everything_back |
-| BR-06 | Khoá theo đơn (advisory lock) và khoá dòng tồn trong OrderProcessor | ConcurrencyTest: test_two_processes_with_the_same_order_take_stock_once, test_only_one_of_two_orders_gets_the_last_sp005 |
-| BR-07 | OrderProcessor, InitialStockSeeder | GoldenTest: test_importing_twice_changes_nothing; SeederTest: test_seeding_again_keeps_current_stock |
-| IF-01 | Lệnh orders:import (ImportOrders) | ImportOrdersTest: test_file_list_must_contain_each_channel_once, test_one_unusable_file_stops_the_whole_import |
-| IF-04 | OrderProcessor | Như BR-02, BR-03, BR-07 |
-| IF-05 | OrderProcessor::handleNew, handleClose | OrderProcessorTest: test_events_after_an_early_cancel_never_move_stock, test_new_order_sent_again_after_cancel_does_not_take_stock; ImportOrdersTest: test_order_returned_in_an_earlier_import_takes_no_stock |
-| NFR-01 | ChannelAdapter::TIMEZONE, cột timestamptz, config/app.php | ChannelAdapterTest: test_three_channels_become_the_same_event; đã đối chiếu 3 đơn mẫu ở bảng Kết quả mong đợi trong cơ sở dữ liệu |
-| NFR-02 | ImportOrders | Đo tay ngày 16/12/2026: 1,7–2,8 giây với PostgreSQL trên cùng máy, đạt. Nạp từ Việt Nam lên Supabase châu Âu nằm ngoài điều kiện đo |
-| NFR-03 | DashboardController, chỉ mục cơ sở dữ liệu | Đo tay: 5 trang dưới 1 giây trên máy; trang đăng nhập trên Render khoảng 1 giây khi đang chạy. Chưa đo 5 trang còn lại trên Render |
-| NFR-05 | ImportOrders::handle | ImportOrdersTest: test_bad_entries_are_logged_and_the_rest_still_runs. Chỉ áp dụng cho lỗi dữ liệu; lỗi cơ sở dữ liệu làm dừng lượt nạp, nạp lại thì an toàn theo BR-07 |
-| NFR-06 | .gitignore, .env.example, model User, HTTPS của Render | SeederTest: test_demo_user_is_created_once_with_a_hashed_password; Tay: quét lịch sử git chỉ thấy giá trị mẫu trong .env.example; http tự chuyển sang https |
-| NFR-07 | Chưa làm ở bản này | Không áp dụng; xem Phạm vi cho bản production |
-| NFR-08 | config/session.php (phiên lưu trong cơ sở dữ liệu), Dockerfile | Đọc cấu hình; chưa thử khởi động lại máy chủ khi đang đăng nhập |
-| NFR-10 | phpunit.xml (cơ sở dữ liệu dong_bo_test trên máy) | Đọc cấu hình; toàn bộ test chạy trên cơ sở dữ liệu này |
+| Yêu cầu | Tiêu chí nghiệm thu | Thực hiện ở | Kiểm chứng bởi |
+| :---- | :---- | :---- | :---- |
+| FR-01 | — | InitialStockSeeder | SeederTest: test_products_and_opening_stock_are_loaded, test_bom_in_csv_files_does_not_break_the_first_column |
+| FR-02 | AC-09 | ChannelAdapter, ShopeeAdapter, TiktokAdapter, WebsiteAdapter | ChannelAdapterTest: test_three_channels_become_the_same_event, test_cancel_and_return_statuses, test_tiktok_time_in_another_timezone_is_converted |
+| FR-03 | — | ImportOrders::handle | ImportOrdersTest: test_earliest_order_across_channels_gets_the_last_unit, test_file_order_does_not_change_who_wins_a_tie; GoldenTest: test_order_of_the_three_files_does_not_matter |
+| FR-04 | AC-03, AC-11 | OrderProcessor::log, bảng import_log | SampleDataTest: test_original_content_of_every_event_is_kept (cả 250 sự kiện); ImportOrdersTest: test_bad_entries_are_logged_and_the_rest_still_runs (sự kiện lỗi); OrderProcessorTest: test_every_delivery_is_logged |
+| FR-05 | AC-11 | ChannelAdapter::build, OrderProcessor::logInvalid | ImportOrdersTest: test_unknown_sku_warehouse_and_status_are_logged_for_every_channel, test_bad_entries_are_logged_and_the_rest_still_runs |
+| FR-06 | AC-01 | OrderProcessor::handleNew, moveStock | OrderProcessorTest: test_new_order_takes_stock_from_its_own_warehouse_only, test_order_can_take_the_last_unit, test_every_line_of_an_accepted_order_takes_its_own_quantity |
+| FR-07 | AC-03, AC-10 | OrderProcessor::handleNew | OrderProcessorTest: test_duplicate_order_takes_stock_once, test_same_code_on_another_channel_is_another_order, test_event_that_keeps_the_state_is_logged_with_a_reason; SampleDataTest: test_orders_sent_twice_take_stock_once |
+| FR-08 | AC-02 | OrderProcessor::handleNew, cột orders.shortages | OrderProcessorTest: test_order_is_rejected_whole_when_one_line_is_short, test_every_short_sku_is_listed |
+| FR-09 | AC-04 | OrderProcessor::handleClose, moveStock | OrderProcessorTest: test_cancel_and_return_restock_exactly_once, test_restock_uses_what_was_taken_not_what_the_cancel_says, test_restock_goes_to_the_warehouse_the_stock_was_taken_from |
+| FR-10 | AC-05 | OrderProcessor::handleClose | OrderProcessorTest: test_cancelling_a_rejected_order_does_not_restock, test_returning_a_rejected_order_does_not_restock, test_cancelling_an_unknown_order_does_not_restock, test_event_that_keeps_the_state_is_logged_with_a_reason; SampleDataTest: test_closing_rejected_orders_adds_nothing_back |
+| FR-11 | — | OrderProcessor::moveStock, bảng stock_movements | OrderProcessorTest: test_ledger_records_each_change |
+| FR-12 | AC-06 | View low_stock | OrderProcessorTest: test_alert_appears_below_minimum_per_warehouse, test_alert_disappears_after_restock; SampleDataTest: test_alerts |
+| FR-13 | — | DashboardController::inventory, pages/inventory.blade.php | DashboardTest: test_pages_show_imported_data; Tay: phần làm nổi dòng thiếu |
+| FR-14 | AC-09, AC-10 | DashboardController::orders, pages/orders.blade.php | DashboardTest: test_orders_can_be_filtered_by_each_field, test_orders_are_split_into_pages; ImportOrdersTest: test_orders_page_shows_vietnam_time_for_every_channel, test_order_closed_before_creation_is_shown_as_cancelled_or_returned; Tay: đã xem trang |
+| FR-15 | — | DashboardController::rejected, pages/rejected.blade.php | DashboardTest: test_rejected_page_lists_every_rejected_order_with_its_reason |
+| FR-16 | — | DashboardController::alerts, pages/alerts.blade.php | DashboardTest: test_pages_show_imported_data; Tay: các cột của bảng |
+| FR-17 | AC-12 | routes/web.php (middleware auth), LoginController | DashboardTest: test_guests_are_sent_to_login, test_login_and_logout |
+| FR-18 | AC-13 | View revenue_daily, DashboardController::revenue | DashboardTest: test_revenue_counts_only_active_orders_by_vietnam_day; ImportOrdersTest: test_revenue_uses_the_vietnam_day_and_only_active_orders, test_closing_an_order_later_lowers_revenue_of_the_day_it_was_placed; GoldenTest: test_sample_data_gives_the_expected_result |
+| BR-01 | AC-02, AC-07 | Khoá dòng tồn trong OrderProcessor::handleNew; ràng buộc inventory_qty_not_negative | GoldenTest: test_database_refuses_negative_stock, test_stock_matches_the_ledger_after_every_event |
+| BR-02 | AC-03, AC-08 | OrderProcessor::handleNew; khoá duy nhất (channel, external_id) của bảng orders | OrderProcessorTest: test_duplicate_order_takes_stock_once, test_new_order_sent_again_after_cancel_does_not_take_stock, test_database_refuses_two_orders_with_the_same_code |
+| BR-03 | AC-04, AC-05 | OrderProcessor::handleClose | OrderProcessorTest: test_cancel_and_return_restock_exactly_once, test_return_after_cancel_does_not_restock_again |
+| BR-04 | — | OrderProcessor::moveStock, InitialStockSeeder | SampleDataTest: test_ledger_matches_stock; GoldenTest: test_stock_matches_the_ledger_after_every_event |
+| BR-05 | AC-02 | DB::transaction trong OrderProcessor::process | OrderProcessorTest: test_failure_midway_rolls_everything_back |
+| BR-06 | AC-07 | Khoá theo đơn (advisory lock) và khoá dòng tồn trong OrderProcessor | ConcurrencyTest: test_two_processes_with_the_same_order_take_stock_once, test_only_one_of_two_orders_gets_the_last_sp005 |
+| BR-07 | AC-08 | OrderProcessor, InitialStockSeeder | GoldenTest: test_importing_twice_changes_nothing; ImportOrdersTest: test_importing_again_keeps_stock_every_status_and_the_low_stock_list; SeederTest: test_seeding_again_keeps_current_stock |
+| IF-01 | — | Lệnh orders:import (ImportOrders) | ImportOrdersTest: test_file_list_must_contain_each_channel_once, test_one_unusable_file_stops_the_whole_import |
+| IF-04 | AC-03, AC-05, AC-08 | OrderProcessor | Như BR-02, BR-03, BR-07 |
+| IF-05 | AC-05, AC-10 | OrderProcessor::handleNew, handleClose | OrderProcessorTest: test_events_after_an_early_cancel_never_move_stock, test_new_order_sent_again_after_cancel_does_not_take_stock, test_event_that_keeps_the_state_is_logged_with_a_reason; ImportOrdersTest: test_order_returned_in_an_earlier_import_takes_no_stock, test_order_closed_before_creation_is_shown_as_cancelled_or_returned |
+| NFR-01 | AC-09 | ChannelAdapter::TIMEZONE, cột timestamptz, config/app.php | ChannelAdapterTest: test_three_channels_become_the_same_event; ImportOrdersTest: test_orders_page_shows_vietnam_time_for_every_channel; đã đối chiếu 3 đơn mẫu ở bảng Kết quả mong đợi trong cơ sở dữ liệu |
+| NFR-02 | — | ImportOrders | Đo tay ngày 16/12/2026: 1,7–2,8 giây với PostgreSQL trên cùng máy, đạt. Nạp từ Việt Nam lên Supabase châu Âu nằm ngoài điều kiện đo |
+| NFR-03 | — | DashboardController, chỉ mục cơ sở dữ liệu | Đo tay: 5 trang dưới 1 giây trên máy; trang đăng nhập trên Render khoảng 1 giây khi đang chạy. Chưa đo 5 trang còn lại trên Render |
+| NFR-05 | AC-11 | ImportOrders::handle | ImportOrdersTest: test_bad_entries_are_logged_and_the_rest_still_runs. Chỉ áp dụng cho lỗi dữ liệu; lỗi cơ sở dữ liệu làm dừng lượt nạp, nạp lại thì an toàn theo BR-07 |
+| NFR-06 | — | .gitignore, .env.example, model User, HTTPS của Render | SeederTest: test_demo_user_is_created_once_with_a_hashed_password; Tay: quét lịch sử git chỉ thấy giá trị mẫu trong .env.example; http tự chuyển sang https |
+| NFR-07 | — | Chưa làm ở bản này | Không áp dụng; xem Phạm vi cho bản production |
+| NFR-08 | — | config/session.php (phiên lưu trong cơ sở dữ liệu), Dockerfile | Đọc cấu hình; chưa thử khởi động lại máy chủ khi đang đăng nhập |
+| NFR-09 | — | README, phần mở đầu | Tay: README ghi máy chủ miễn phí ngủ khi không có người dùng, lần mở đầu có thể chờ khoảng một phút |
+| NFR-10 | — | phpunit.xml (cơ sở dữ liệu dong_bo_test trên máy) | Đọc cấu hình; toàn bộ test chạy trên cơ sở dữ liệu này |
 
 # Duyệt tài liệu
 
