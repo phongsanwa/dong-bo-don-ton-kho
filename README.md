@@ -20,8 +20,11 @@ Với XAMPP: bỏ dấu `;` trước `extension=pdo_pgsql` trong `php.ini`.
    ```
 
 2. Chuẩn bị database, chọn một trong hai:
-   - Trên máy: `docker compose up -d`
-   - Supabase: điền kết nối **session pooler, cổng 5432** vào `.env` theo mẫu có sẵn trong file
+   - **Trên máy (nên dùng):** `docker compose up -d`. `.env.example` đã điền sẵn kết nối này,
+     nạp 250 lượt gửi mất khoảng 2 giây.
+   - Supabase: điền kết nối **session pooler, cổng 5432** vào `.env` theo mẫu có sẵn trong file.
+     **Nạp thẳng từ Việt Nam lên Supabase ở châu Âu rất chậm, khoảng 40 phút**, vì mỗi lượt gửi cần
+     khoảng 31 lượt đi về qua mạng.
 
 3. Tạo bảng, nạp dữ liệu và mở web:
 
@@ -76,14 +79,21 @@ Chạy lại lệnh nạp không làm đổi tồn.
 | Lệnh nạp đơn | `app/Console/Commands/ImportOrders.php` |
 | Bảng, view cảnh báo và doanh thu | `database/migrations` |
 | Trang web | `app/Http/Controllers`, `resources/views` |
+| Hai chương trình tính lại kết quả | `verification` |
 | Test từng quy tắc và dữ liệu mẫu | `tests`, báo cáo ở [docs/unit-test.md](docs/unit-test.md) |
 
 ## Kết quả với dữ liệu mẫu
 
 250 lượt gửi, 210 đơn: 187 đơn được nhận, **23 đơn bị từ chối**. Có 12 lượt gửi trùng,
 23 đơn được cộng lại tồn (16 huỷ, 7 hoàn) và **4 cảnh báo**: SP005, SP011 ở cả hai kho.
-Số liệu khớp với `tests/expected.json`, file được tính bằng một chương trình Python riêng từ file gốc;
-chưa đối chiếu với đáp án của công ty.
+Số liệu khớp với `tests/expected.json` và chưa đối chiếu với đáp án của công ty. File này được tính từ dữ liệu
+gốc bằng `verification/make_expected.py`, rồi đối chiếu lại bằng chương trình thứ hai `verification/calc.py`
+(không tính doanh thu). Cả hai do AI viết, độc lập với nhau, không dùng code Laravel. Chạy bằng Python 3:
+
+```
+python verification/calc.py
+python verification/make_expected.py database/data ket-qua.json
+```
 
 Tồn cuối kỳ:
 
@@ -126,12 +136,13 @@ Tồn cuối kỳ:
 ## Triển khai
 
 1. Trên máy: điền Supabase vào `.env`, **đổi `DEMO_PASSWORD`**, rồi chạy
-   `php artisan migrate --seed --force` và `php artisan orders:import`.
+   `php artisan migrate --seed --force` và `php artisan orders:import` (rất chậm nếu database ở xa, xem dưới).
 2. Trên Render hoặc host chạy Docker: tạo Web Service từ `Dockerfile`, đặt `APP_KEY`, `APP_URL`,
    các biến `DB_*`, `SESSION_DRIVER=database`, `CACHE_STORE=file`.
 
-Bản chạy thử đặt web ở Render, database ở Supabase. Nạp 250 lượt gửi từ Việt Nam lên máy chủ
-châu Âu mất khoảng 40 phút vì mỗi lượt là một transaction riêng; chạy trên máy thì nhanh.
+Bản chạy thử đặt web ở Render, database ở Supabase châu Âu. Lần nạp dữ liệu từ Việt Nam mất khoảng
+40 phút do độ trễ mạng; cùng lệnh đó trên máy mất khoảng 2 giây. Nếu làm lại, nên tạo database ở vùng
+gần người dùng, ví dụ Singapore.
 
 ## Phần AI làm và phần tự kiểm tra
 

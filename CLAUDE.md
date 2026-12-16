@@ -3,6 +3,16 @@
 Laravel 12, Blade, PostgreSQL. Nạp đơn 3 kênh, trừ/cộng tồn 2 kho, xem trên web.
 Ưu tiên: chạy đúng, an toàn, dễ đọc. Không thêm tính năng ngoài yêu cầu.
 
+## Làm việc với SRS
+- docs/SRS.md là nguồn chuẩn duy nhất về yêu cầu. Khi prompt nhắc mã (FR-xx, BR-xx, IF-xx,
+  NFR-xx, AC-xx, AS-xx), đọc đúng mục đó trong SRS trước khi làm.
+- Code khác SRS: không tự chọn bên đúng. Báo "code làm X, SRS ghi Y" và chờ tôi quyết.
+- Gặp tình huống SRS chưa nói: không tự đặt quy tắc. Đề xuất một dòng AS-xx mới và chờ duyệt.
+- "Xong" nghĩa là: AC liên quan có test, test pass, golden test vẫn khớp tests/expected.json.
+- Test chỉ chạy trên DB test (dong_bo_test, đặt trong phpunit.xml), không bao giờ chạy trên Supabase production.
+- Không sửa tests/expected.json hay database/data/ để cho khớp.
+- Mỗi commit ghi mã yêu cầu, ví dụ: "fix(FR-12): bỏ mã khỏi danh sách khi tồn hồi lại".
+
 ## Quy tắc nghiệp vụ (không được phá)
 
 1. Gộp cả 3 kênh, xử lý theo thứ tự thời gian. Trùng giờ: Shopee, TikTok, Website.
