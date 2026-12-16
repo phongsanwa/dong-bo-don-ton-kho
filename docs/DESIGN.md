@@ -152,12 +152,12 @@ Thiếu một file thì lệnh dừng, chưa xử lý đơn nào. Sự kiện l�
 
 **e. Huỷ/hoàn tới trước lượt tạo (AS-04)**
 - **Vì sao:** nếu quên lượt huỷ, lượt tạo tới sau sẽ trừ tồn cho một đơn đã huỷ. Vì vậy `handleNew` tìm lượt huỷ trong `import_log`, kể cả của lần nạp trước, rồi lưu đơn là `cancelled` hoặc `returned`, không trừ tồn.
-- **Đánh đổi:** xoá dòng cũ của `import_log` có thể làm sai kết quả. Cách khác là tạo sẵn đơn khi lượt huỷ tới, nhưng lúc đó chưa biết giờ đặt. [CẦN XÁC NHẬN]
+- **Đánh đổi:** xoá dòng cũ của `import_log` có thể làm sai kết quả. Cách khác là tạo sẵn đơn khi lượt huỷ tới, nhưng lúc đó chưa biết giờ đặt.
 - **Nơi thực hiện:** `OrderProcessor::handleNew`; migration `add_event_to_import_log`.
 
 **f. Thứ tự cố định khi trùng thời điểm (FR-03, AS-02)**
 - **Vì sao:** khi sắp hết hàng, đơn xử lý trước được nhận. Tôi sắp theo thời điểm, rồi Shopee, TikTok, Website, rồi vị trí trong file. Đọc file nào trước cũng ra cùng kết quả.
-- **Đánh đổi:** khi trùng giờ, Shopee luôn được ưu tiên. Đây là quy ước kỹ thuật, không phải ưu tiên kinh doanh. [CẦN XÁC NHẬN]
+- **Đánh đổi:** khi trùng giờ, Shopee luôn được ưu tiên. Đây là quy ước kỹ thuật, không phải ưu tiên kinh doanh.
 - **Nơi thực hiện:** `ImportOrders::handle` (`usort` và `$rank`).
 
 ## 5. Kiểm chứng
