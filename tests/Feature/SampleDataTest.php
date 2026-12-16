@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\User;
 use Database\Seeders\InitialStockSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -191,5 +192,22 @@ class SampleDataTest extends TestCase
 
         $this->artisan('orders:import', ['dir' => __DIR__])->assertFailed();
         $this->assertSame($before, DB::table('import_log')->count());
+    }
+
+    /** AC-15: đi theo đúng liên kết trong ô 01/12 – Shopee của trang doanh thu. */
+    public function test_revenue_cell_links_to_exactly_the_orders_it_counts(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $cell = '~<a href="([^"]+)">9 đơn</a>(?:(?!</td>).)*59\.340\.000 ₫~su';
+        $this->assertSame(1, preg_match($cell, $this->get('/doanh-thu')->getContent(), $match), 'Ô doanh thu chưa có liên kết');
+
+        $orders = $this->get(html_entity_decode($match[1]))->assertOk()->viewData('orders');
+
+        $this->assertSame(9, $orders->total());
+        $this->assertSame(59_340_000, (int) $orders->sum('total'));
+        foreach ($orders as $order) {
+            $this->assertSame(['2026-12-01', 'shopee', 'accepted'], [$order->ordered_at->format('Y-m-d'), $order->channel, $order->status]);
+        }
     }
 }

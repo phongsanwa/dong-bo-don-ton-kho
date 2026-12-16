@@ -7,7 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
-| Lần chạy mới nhất (16/12/2026) | 174 test: **174 đạt**, thêm B26 đến B30, thêm C08 đến C18, D05, E06 đến E11, F11, F12, G04, G05, H01 đến H07 |
+| Lần chạy mới nhất (16/12/2026) | 177 test: **177 đạt**, thêm B26 đến B30, thêm C08 đến C18, D05, E06 đến E12, F11 đến F14, G04, G05, H01 đến H07 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -116,7 +116,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | D04 | Không cấu hình tài khoản demo | Không tạo tài khoản |
 | D05 | Hai file CSV có BOM ở đầu | Cột `ma_sp` đọc đúng, đủ SP001 đến SP020 |
 
-### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (11 test)
+### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (12 test)
 
 | Mã | Case | Kết quả mong đợi |
 |---|---|---|
@@ -131,10 +131,11 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | E09 | Bản trùng của `5800000046` đến cùng lúc với đơn `5800000047` (17:10) | Bỏ qua bản trùng, vẫn nhận đơn kia |
 | E10 | TikTok gửi giá dạng chuỗi, cả 153 dòng sản phẩm | Đổi sang số, tổng tiền đúng, giá khớp bảng giá |
 | E11 | So nội dung gốc trong `import_log` với 3 file đầu vào | Đủ 250 lượt, giống từng trường và kiểu dữ liệu |
+| E12 | Mở liên kết "9 đơn" ở ô 01/12 – Shopee của trang doanh thu (AC-15) | Đúng 9 đơn đã nhận, cộng lại bằng 59.340.000 ₫ |
 
 Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải đáp án của công ty.
 
-### 2.6. Trang web và đăng nhập: `DashboardTest` (12 test)
+### 2.6. Trang web và đăng nhập: `DashboardTest` (14 test)
 
 | Mã | Case | Kết quả mong đợi | Ghi chú |
 |---|---|---|---|
@@ -150,6 +151,8 @@ Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải
 | F10 | Mã đơn chứa mã HTML | Hiện thành chữ, không chạy | |
 | F11 | Trang đơn bị từ chối với dữ liệu mẫu | Đủ 23 dòng, lý do từng đơn khớp `expected.json` | |
 | F12 | Trang sự kiện bị bỏ qua với dữ liệu mẫu (AC-14) | 12 bản trùng khớp `expected.json`; 5 lượt huỷ/hoàn đúng giờ, loại và lý do | |
+| F13 | Lọc đơn theo ngày đặt, có đơn lúc 23:59 và 00:00 | Chỉ hiện đơn của ngày đó theo giờ Việt Nam | |
+| F14 | Lọc ngày, kênh, trạng thái rồi sang trang 2 | Giữ nguyên bộ lọc | |
 
 ### 2.7. So với `tests/expected.json`: `GoldenTest` (14 test)
 

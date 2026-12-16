@@ -9,6 +9,7 @@
 <form class="filters" method="get">
     @if (request('status')) <input type="hidden" name="status" value="{{ request('status') }}"> @endif
     <label>Mã đơn <input type="search" name="q" value="{{ request('q') }}" maxlength="50"></label>
+    <label>Ngày đặt <input type="date" name="date" value="{{ request('date') }}" @class(['is-set' => request('date')])></label>
     @foreach (['channel' => ['Kênh', \App\Models\Order::CHANNELS], 'warehouse' => ['Kho', $warehouses]] as $field => [$label, $options])
         <label>{{ $label }}
             <select name="{{ $field }}" @class(['is-set' => request($field)])>
@@ -20,7 +21,7 @@
         </label>
     @endforeach
     <button>Lọc</button>
-    @if (request()->hasAny(['q', 'channel', 'warehouse', 'status'])) <a href="{{ route('orders') }}">Bỏ lọc</a> @endif
+    @if (request()->hasAny(['q', 'date', 'channel', 'warehouse', 'status'])) <a href="{{ route('orders') }}">Bỏ lọc</a> @endif
 </form>
 <div class="table-wrap">
 <table>

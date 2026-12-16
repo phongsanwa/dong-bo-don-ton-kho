@@ -4,7 +4,7 @@
 
 | Mục | Nội dung |
 | :---- | :---- |
-| Phiên bản | 1.7 |
+| Phiên bản | 1.8 |
 | Ngày | 16/12/2026 |
 | Trạng thái | Bản nháp, chờ duyệt |
 | Tác giả | Nguyễn Quốc Phong |
@@ -25,6 +25,7 @@ Tài liệu này mô tả hệ thống phải làm gì. Cách hiện thực (c�
 | 1.5 | 16/12/2026 | Cập nhật ma trận truy vết theo các test mới cho AC-01, AC-04, AC-08, AC-09, AC-10, AC-13 và dòng 6, 7, 8, 12 của Bảng chuyển trạng thái. Yêu cầu và hành vi của hệ thống không đổi. |
 | 1.6 | 16/12/2026 | Ghi kết quả đo NFR-03 và thử NFR-08 trên Render vào ma trận truy vết. Yêu cầu và hành vi của hệ thống không đổi. |
 | 1.7 | 16/12/2026 | Thêm trang Sự kiện bị bỏ qua: FR-19, AC-14; AC-12 áp dụng cho 6 trang dữ liệu. Quy tắc trừ và cộng tồn không đổi. |
+| 1.8 | 16/12/2026 | FR-14: thêm lọc theo ngày đặt. FR-18: số đơn trong ô doanh thu liên kết tới trang đơn hàng. Thêm AC-15. Cách tính doanh thu không đổi. |
 
 # Mục đích và phạm vi
 
@@ -142,11 +143,11 @@ Mỗi khoá đơn luôn ở đúng một trạng thái. Trạng thái chỉ đ�
 | Mã | Yêu cầu | Ưu tiên | Kiểm chứng |
 | :---- | :---- | :---- | :---- |
 | FR-13 | Trang tồn kho: tồn hiện tại và tồn tối thiểu của 20 mã × 2 kho; làm nổi các dòng dưới mức tối thiểu. | Must | Tay, Test |
-| FR-14 | Trang đơn hàng: kênh, mã đơn, kho, thời điểm (giờ Việt Nam), trạng thái; lọc theo kênh và trạng thái. | Must | Tay, Test |
+| FR-14 | Trang đơn hàng: kênh, mã đơn, kho, thời điểm (giờ Việt Nam), trạng thái; lọc theo kênh, trạng thái và ngày đặt (theo giờ Việt Nam). Các bộ lọc dùng kết hợp được và được giữ khi chuyển trang. | Must | Tay, Test |
 | FR-15 | Trang đơn bị từ chối: thời điểm, kênh, mã đơn và lý do chi tiết của từng dòng thiếu. | Must | Tay, Test |
 | FR-16 | Trang cảnh báo: danh sách mã đang dưới mức tối thiểu, gồm mã, tên sản phẩm, kho, tồn hiện tại, tồn tối thiểu và số còn thiếu. | Must | Tay, Test |
 | FR-17 | Mọi trang yêu cầu đăng nhập; người chưa đăng nhập được chuyển về trang đăng nhập. | Should | Test |
-| FR-18 | Báo cáo doanh thu theo ngày và theo kênh, theo định nghĩa ở AS-07. | Should | Test |
+| FR-18 | Báo cáo doanh thu theo ngày và theo kênh, theo định nghĩa ở AS-07. Số đơn trong mỗi ô là liên kết tới trang đơn hàng, lọc sẵn theo ngày và kênh của ô đó, chỉ gồm các đơn đang được tính doanh thu theo AS-07. | Should | Test |
 | FR-19 | Trang sự kiện bị bỏ qua: số bản trùng, số sự kiện bỏ qua và danh sách từng sự kiện gồm thời điểm, mã đơn, kênh, loại sự kiện (tạo, huỷ, hoàn), kết quả và lý do. Nạp lại dữ liệu thì các sự kiện bị bỏ qua của lượt đó cũng được liệt kê. | Should | Tay, Test |
 
 # Quy tắc nghiệp vụ
@@ -222,6 +223,7 @@ Mỗi khoá đơn luôn ở đúng một trạng thái. Trạng thái chỉ đ�
 | AC-12 | Người dùng chưa đăng nhập | Mở bất kỳ trang nào trong 6 trang dữ liệu | Được chuyển về trang đăng nhập, không thấy dữ liệu |
 | AC-13 | Một đơn đã trừ tồn, tạo ngày D, đang được tính vào doanh thu ngày D | Nhận sự kiện huỷ hoặc hoàn của đơn đó vào ngày khác | Doanh thu ngày D của kênh đó giảm đúng giá trị đơn; doanh thu ngày huỷ hoặc hoàn không đổi |
 | AC-14 | Đã nạp dữ liệu mẫu một lần | Mở trang sự kiện bị bỏ qua | Có đúng 12 bản trùng và 5 sự kiện huỷ hoặc hoàn của đơn bị từ chối, mỗi dòng có lý do |
+| AC-15 | Đã nạp dữ liệu mẫu | Bấm "9 đơn" ở ô 01/12/2026 – Shopee của báo cáo doanh thu | Trang đơn hàng hiện đúng 9 đơn; tổng tiền của chúng bằng 59.340.000 ₫, đúng bằng doanh thu của ô |
 
 ## Kết quả mong đợi trên dữ liệu mẫu
 
@@ -283,11 +285,11 @@ Trạng thái: đã đối chiếu với mã nguồn và bộ test ngày 16/12/2
 | FR-11 | — | OrderProcessor::moveStock, bảng stock_movements | OrderProcessorTest: test_ledger_records_each_change |
 | FR-12 | AC-06 | View low_stock | OrderProcessorTest: test_alert_appears_below_minimum_per_warehouse, test_alert_disappears_after_restock; SampleDataTest: test_alerts |
 | FR-13 | — | DashboardController::inventory, pages/inventory.blade.php | DashboardTest: test_pages_show_imported_data; Tay: phần làm nổi dòng thiếu |
-| FR-14 | AC-09, AC-10 | DashboardController::orders, pages/orders.blade.php | DashboardTest: test_orders_can_be_filtered_by_each_field, test_orders_are_split_into_pages; ImportOrdersTest: test_orders_page_shows_vietnam_time_for_every_channel, test_order_closed_before_creation_is_shown_as_cancelled_or_returned; Tay: đã xem trang |
+| FR-14 | AC-09, AC-10, AC-15 | DashboardController::orders, pages/orders.blade.php | DashboardTest: test_orders_can_be_filtered_by_each_field, test_orders_can_be_filtered_by_vietnam_day, test_filters_are_kept_on_the_next_page, test_orders_are_split_into_pages; ImportOrdersTest: test_orders_page_shows_vietnam_time_for_every_channel, test_order_closed_before_creation_is_shown_as_cancelled_or_returned; Tay: đã xem trang |
 | FR-15 | — | DashboardController::rejected, pages/rejected.blade.php | DashboardTest: test_rejected_page_lists_every_rejected_order_with_its_reason |
 | FR-16 | — | DashboardController::alerts, pages/alerts.blade.php | DashboardTest: test_pages_show_imported_data; Tay: các cột của bảng |
 | FR-17 | AC-12 | routes/web.php (middleware auth), LoginController | DashboardTest: test_guests_are_sent_to_login, test_login_and_logout |
-| FR-18 | AC-13 | View revenue_daily, DashboardController::revenue | DashboardTest: test_revenue_counts_only_active_orders_by_vietnam_day; ImportOrdersTest: test_revenue_uses_the_vietnam_day_and_only_active_orders, test_closing_an_order_later_lowers_revenue_of_the_day_it_was_placed; GoldenTest: test_sample_data_gives_the_expected_result |
+| FR-18 | AC-13, AC-15 | View revenue_daily, DashboardController::revenue, pages/revenue.blade.php | DashboardTest: test_revenue_counts_only_active_orders_by_vietnam_day; ImportOrdersTest: test_revenue_uses_the_vietnam_day_and_only_active_orders, test_closing_an_order_later_lowers_revenue_of_the_day_it_was_placed; SampleDataTest: test_revenue_cell_links_to_exactly_the_orders_it_counts; GoldenTest: test_sample_data_gives_the_expected_result |
 | FR-19 | AC-14 | DashboardController::skipped, pages/skipped.blade.php | DashboardTest: test_skipped_page_lists_duplicates_and_closings_that_did_not_restock; Tay: đã xem trang trên máy tính và cỡ điện thoại |
 | BR-01 | AC-02, AC-07 | Khoá dòng tồn trong OrderProcessor::handleNew; ràng buộc inventory_qty_not_negative | GoldenTest: test_database_refuses_negative_stock, test_stock_matches_the_ledger_after_every_event |
 | BR-02 | AC-03, AC-08 | OrderProcessor::handleNew; khoá duy nhất (channel, external_id) của bảng orders | OrderProcessorTest: test_duplicate_order_takes_stock_once, test_new_order_sent_again_after_cancel_does_not_take_stock, test_database_refuses_two_orders_with_the_same_code |

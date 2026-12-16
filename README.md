@@ -241,10 +241,10 @@ AI (Claude Code) đóng vai trò hỗ trợ kỹ thuật dưới sự điều ph
 2. **Phát triển mã nguồn:** xử lý đơn hàng từ 3 kênh, quy tắc tồn kho, lệnh nạp dữ liệu, database, đăng nhập và
    6 trang chức năng.
 3. **Thiết kế giao diện:** xây dựng và điều chỉnh giao diện theo yêu cầu.
-4. **Kiểm thử:** viết 174 test case và chạy kiểm thử các quy tắc nghiệp vụ ([báo cáo](docs/unit-test.md)).
+4. **Kiểm thử:** viết 177 test case và chạy kiểm thử các quy tắc nghiệp vụ ([báo cáo](docs/unit-test.md)).
 5. **Công cụ đối chiếu:** viết `make_expected.py` và tạo `tests/expected.json`.
 6. **Tài liệu:** viết README, CLAUDE.md, báo cáo kiểm thử và nội dung Facebook (trừ phần tôi trực tiếp viết).
-7. **Cập nhật SRS:** điều chỉnh các phiên bản 1.2–1.7 theo phản hồi và yêu cầu của tôi.
+7. **Cập nhật SRS:** điều chỉnh các phiên bản 1.2–1.8 theo phản hồi và yêu cầu của tôi.
 8. **Phát hiện lỗi:** hỗ trợ tìm các lỗi đọc dữ liệu V1–V5; phát hiện đơn `5800000061` bị từ chối rồi mới huỷ và
    trường hợp huỷ sau khi hoàn chưa có test.
 9. **Quản lý Git:** commit và push code sau khi được tôi phê duyệt.

@@ -146,6 +146,32 @@ class DashboardTest extends TestCase
         }
     }
 
+    public function test_orders_can_be_filtered_by_vietnam_day(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach (['2026-11-30 23:59', '2026-12-01 00:00', '2026-12-01 23:59', '2026-12-02 00:00'] as $i => $time) {
+            $this->order(['external_id' => "DON-{$i}", 'ordered_at' => $time]);
+        }
+
+        $orders = $this->get('/don-hang?date=2026-12-01')->viewData('orders');
+
+        $this->assertSame(['DON-2', 'DON-1'], $orders->pluck('external_id')->all());
+    }
+
+    public function test_filters_are_kept_on_the_next_page(): void
+    {
+        $this->actingAs(User::factory()->create());
+        foreach (range(1, 26) as $i) {
+            $this->order(['channel' => 'shopee', 'ordered_at' => '2026-12-01 09:00']);
+        }
+        $this->order(['channel' => 'shopee', 'ordered_at' => '2026-11-30 09:00']);
+
+        $orders = $this->get('/don-hang?date=2026-12-01&channel=shopee&status=accepted')->viewData('orders');
+        $next = $this->get($orders->nextPageUrl())->viewData('orders');
+
+        $this->assertSame([26, 2, 1], [$next->total(), $next->currentPage(), $next->count()]);
+    }
+
     public function test_bad_query_values_do_not_break_pages(): void
     {
         $this->actingAs(User::factory()->create());
@@ -153,6 +179,9 @@ class DashboardTest extends TestCase
         $this->get('/don-hang?status=khong-co')->assertSessionHasErrors('status');
         $this->get('/don-hang?q[]=x')->assertSessionHasErrors('q');
         $this->get('/?q[]=x')->assertSessionHasErrors('q');
+        foreach (['date=2026-02-31', 'date=01/12/2026', 'date[]=x'] as $query) {
+            $this->get("/don-hang?{$query}")->assertSessionHasErrors('date');
+        }
         $this->get('/don-hang?page=999')->assertOk();
     }
 

@@ -7,6 +7,7 @@ use App\Channels\TiktokAdapter;
 use App\Channels\WebsiteAdapter;
 use App\Models\Order;
 use App\Services\OrderProcessor;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -42,13 +43,16 @@ class DashboardController extends Controller
             'channel' => ['nullable', Rule::in(array_keys(Order::CHANNELS))],
             'warehouse' => ['nullable', Rule::in(array_keys($this->warehouses()))],
             'status' => ['nullable', Rule::in(array_keys(Order::STATUSES))],
+            'date' => ['nullable', 'date_format:Y-m-d'],
         ]);
+        $day = isset($filters['date']) ? CarbonImmutable::parse($filters['date']) : null;
 
         $orders = Order::with('items')
             ->when($filters['q'] ?? null, fn ($query, $q) => $query->whereLike('external_id', "%{$q}%"))
             ->when($filters['channel'] ?? null, fn ($query, $value) => $query->where('channel', $value))
             ->when($filters['warehouse'] ?? null, fn ($query, $value) => $query->where('warehouse', $value))
             ->when($filters['status'] ?? null, fn ($query, $value) => $query->where('status', $value))
+            ->when($day, fn ($query) => $query->where('ordered_at', '>=', $day)->where('ordered_at', '<', $day->addDay()))
             ->orderByDesc('ordered_at')->orderByDesc('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();

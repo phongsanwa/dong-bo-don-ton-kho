@@ -18,7 +18,7 @@
             @foreach (\App\Models\Order::CHANNELS as $code => $label)
                 <td class="num">
                     @if ($row = $channels->get($code))
-                        <small>{{ $row->orders }} đơn</small>&ensp;{{ number_format($row->revenue, 0, ',', '.') }} ₫
+                        <small><a href="{{ route('orders', ['date' => $day, 'channel' => $code, 'status' => 'accepted']) }}">{{ $row->orders }} đơn</a></small>&ensp;{{ number_format($row->revenue, 0, ',', '.') }} ₫
                     @else – @endif
                 </td>
             @endforeach
