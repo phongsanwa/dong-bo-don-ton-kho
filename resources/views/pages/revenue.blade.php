@@ -2,7 +2,7 @@
 @section('title', 'Doanh thu theo ngày và kênh')
 @section('content')
 <p class="hint">Tính theo ngày đặt, giờ Việt Nam. Không tính đơn bị từ chối, đã huỷ hoặc đã hoàn.</p>
-<div class="table-wrap">
+<div class="table-wrap pin">
 <table>
     <thead>
     <tr>
@@ -14,11 +14,11 @@
     <tbody>
     @forelse ($days as $day => $channels)
         <tr>
-            <td>{{ \Carbon\CarbonImmutable::parse($day)->format('d/m/Y') }}</td>
+            <td class="code">{{ \Carbon\CarbonImmutable::parse($day)->format('d/m/Y') }}</td>
             @foreach (\App\Models\Order::CHANNELS as $code => $label)
                 <td class="num">
                     @if ($row = $channels->get($code))
-                        {{ number_format($row->revenue, 0, ',', '.') }} ₫ <small>{{ $row->orders }} đơn</small>
+                        <small>{{ $row->orders }} đơn</small>&ensp;{{ number_format($row->revenue, 0, ',', '.') }} ₫
                     @else – @endif
                 </td>
             @endforeach
