@@ -4,7 +4,7 @@
 
 | Mục | Nội dung |
 | :---- | :---- |
-| Phiên bản | 1.2 |
+| Phiên bản | 1.3 |
 | Ngày | 16/12/2026 |
 | Trạng thái | Bản nháp, chờ duyệt |
 | Tác giả | Nguyễn Quốc Phong |
@@ -19,6 +19,7 @@ Tài liệu này mô tả hệ thống phải làm gì. Cách hiện thực (c�
 | :---- | :---- | :---- |
 | 1.1 | 16/12/2026 | Bản nháp. |
 | 1.2 | 16/12/2026 | Sửa cho khớp hệ thống hiện tại: đủ 5 đơn bị từ chối có sự kiện huỷ hoặc hoàn; chốt AS-04 và cập nhật bảng chuyển trạng thái; viết lại FR-11, FR-12, FR-16, AC-06, AC-08; thêm AC-10; chuyển tồn trước và sau, lịch sử cảnh báo và nhật ký lượt nạp (NFR-07) sang phạm vi production; ghi rõ điều kiện đo của NFR-02; thêm cột hiển thị vào bảng trạng thái; ghi rõ hai chương trình đối chiếu; điền ma trận truy vết. |
+| 1.3 | 16/12/2026 | Sửa câu chữ FR-06, FR-07, FR-08, AC-01, AC-02 cho khớp AS-04 và bảng chuyển trạng thái. Hành vi của hệ thống không đổi. |
 
 # Mục đích và phạm vi
 
@@ -118,9 +119,9 @@ Mỗi khoá đơn luôn ở đúng một trạng thái. Trạng thái chỉ đ�
 
 | Mã | Yêu cầu | Ưu tiên | Kiểm chứng |
 | :---- | :---- | :---- | :---- |
-| FR-06 | Sự kiện tạo của khoá đơn mới: nếu kho xuất đủ tồn cho mọi dòng thì trừ tồn toàn bộ đơn. | Must | Test |
-| FR-07 | Sự kiện tạo của khoá đơn đã có: không trừ thêm, ghi nhận là bản trùng. | Must | Test |
-| FR-08 | Đơn thiếu tồn ở bất kỳ dòng nào bị từ chối nguyên đơn; nhật ký từ chối ghi mã, kho, số cần, số còn của từng dòng thiếu. | Must | Test |
+| FR-06 | Sự kiện tạo của khoá đơn đang ở trạng thái Chưa có: nếu kho xuất đủ tồn cho mọi dòng thì trừ tồn toàn bộ đơn. | Must | Test |
+| FR-07 | Sự kiện tạo của khoá đơn đã từng nhận sự kiện tạo hợp lệ: không trừ thêm, ghi nhận là bản trùng. Sự kiện tạo đầu tiên của khoá đơn ở trạng thái Huỷ trước khi tạo không phải bản trùng: không trừ tồn, ghi lý do bỏ qua (AS-04). | Must | Test |
+| FR-08 | Sự kiện tạo của khoá đơn đang ở trạng thái Chưa có mà thiếu tồn ở bất kỳ dòng nào thì bị từ chối nguyên đơn; nhật ký từ chối ghi mã, kho, số cần, số còn của từng dòng thiếu. | Must | Test |
 | FR-09 | Huỷ hoặc hoàn đơn đang ở trạng thái Đã trừ tồn: cộng lại đúng số đã trừ vào đúng kho đã trừ. | Must | Test |
 | FR-10 | Huỷ hoặc hoàn đơn ở mọi trạng thái khác: không cộng tồn, ghi lý do bỏ qua. | Must | Test |
 | FR-11 | Mọi thay đổi tồn đều được ghi vào lịch sử tồn: mã, kho, số thay đổi (âm là trừ, dương là cộng), lý do (tồn đầu kỳ, đơn mới, huỷ, hoàn), đơn gây ra (trừ tồn đầu kỳ) và thời điểm ghi. | Must | Test |
@@ -201,8 +202,8 @@ Mỗi khoá đơn luôn ở đúng một trạng thái. Trạng thái chỉ đ�
 
 | Mã | Cho trước | Khi | Thì |
 | :---- | :---- | :---- | :---- |
-| AC-01 | Kho có đủ tồn cho mọi dòng của đơn | Nhận sự kiện tạo của khoá đơn mới | Tồn mỗi dòng giảm đúng số lượng; đơn ở trạng thái Đã trừ tồn |
-| AC-02 | Một dòng của đơn thiếu tồn | Nhận sự kiện tạo | Không dòng nào bị trừ; đơn Bị từ chối; nhật ký ghi đúng dòng thiếu |
+| AC-01 | Khoá đơn ở trạng thái Chưa có; kho có đủ tồn cho mọi dòng của đơn | Nhận sự kiện tạo | Tồn mỗi dòng giảm đúng số lượng; đơn ở trạng thái Đã trừ tồn |
+| AC-02 | Khoá đơn ở trạng thái Chưa có; một dòng của đơn thiếu tồn | Nhận sự kiện tạo | Không dòng nào bị trừ; đơn Bị từ chối; nhật ký ghi đúng dòng thiếu |
 | AC-03 | Đơn đã trừ tồn | Nhận lại sự kiện tạo của cùng khoá đơn | Tồn không đổi; sự kiện được ghi là bản trùng |
 | AC-04 | Đơn đã trừ tồn | Nhận sự kiện huỷ hoặc hoàn | Tồn được cộng lại đúng số và đúng kho; đơn Đã cộng lại |
 | AC-05 | Đơn bị từ chối hoặc đã cộng lại | Nhận sự kiện huỷ hoặc hoàn | Tồn không đổi |
