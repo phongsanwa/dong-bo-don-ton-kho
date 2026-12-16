@@ -7,7 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
-| Lần chạy mới nhất (16/12/2026) | 173 test: **173 đạt**, thêm B26 đến B30, thêm C08 đến C18, D05, E06 đến E11, F11, G04, G05, H01 đến H07 |
+| Lần chạy mới nhất (16/12/2026) | 174 test: **174 đạt**, thêm B26 đến B30, thêm C08 đến C18, D05, E06 đến E11, F11, F12, G04, G05, H01 đến H07 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -134,7 +134,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 
 Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải đáp án của công ty.
 
-### 2.6. Trang web và đăng nhập: `DashboardTest` (11 test)
+### 2.6. Trang web và đăng nhập: `DashboardTest` (12 test)
 
 | Mã | Case | Kết quả mong đợi | Ghi chú |
 |---|---|---|---|
@@ -149,6 +149,7 @@ Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải
 | F09 | Doanh thu | Theo ngày Việt Nam, bỏ đơn từ chối, huỷ, hoàn | |
 | F10 | Mã đơn chứa mã HTML | Hiện thành chữ, không chạy | |
 | F11 | Trang đơn bị từ chối với dữ liệu mẫu | Đủ 23 dòng, lý do từng đơn khớp `expected.json` | |
+| F12 | Trang sự kiện bị bỏ qua với dữ liệu mẫu (AC-14) | 12 bản trùng khớp `expected.json`; 5 lượt huỷ/hoàn đúng giờ, loại và lý do | |
 
 ### 2.7. So với `tests/expected.json`: `GoldenTest` (14 test)
 

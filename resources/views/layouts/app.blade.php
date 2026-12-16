@@ -10,7 +10,7 @@
 <header class="topbar">
     <strong class="brand">{{ config('app.name') }}</strong>
     <nav>
-        @foreach (['inventory' => 'Tồn kho', 'orders' => 'Đơn hàng', 'rejected' => 'Đơn bị từ chối', 'alerts' => 'Cảnh báo', 'revenue' => 'Doanh thu'] as $name => $label)
+        @foreach (['inventory' => 'Tồn kho', 'orders' => 'Đơn hàng', 'rejected' => 'Đơn bị từ chối', 'skipped' => 'Sự kiện bị bỏ qua', 'alerts' => 'Cảnh báo', 'revenue' => 'Doanh thu'] as $name => $label)
             <a href="{{ route($name) }}" @if (request()->routeIs($name)) aria-current="page" @endif>
                 {{ $label }}@if ($name === 'alerts' && $alertCount) <span class="count">{{ $alertCount }}</span>@endif
             </a>

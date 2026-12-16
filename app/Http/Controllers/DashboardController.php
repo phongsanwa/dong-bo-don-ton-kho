@@ -2,7 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Channels\ShopeeAdapter;
+use App\Channels\TiktokAdapter;
+use App\Channels\WebsiteAdapter;
 use App\Models\Order;
+use App\Services\OrderProcessor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -59,6 +63,22 @@ class DashboardController extends Controller
                 ->orderByDesc('ordered_at')->orderByDesc('id')->paginate(self::PER_PAGE),
             'invalid' => DB::table('import_log')->where('result', 'invalid')->latest('id')->limit(50)->get(),
             'warehouses' => $this->warehouses(),
+        ]);
+    }
+
+    public function skipped(): View
+    {
+        $log = DB::table('import_log')->whereIn('result', [OrderProcessor::DUPLICATE, OrderProcessor::IGNORED]);
+        $adapters = ['shopee' => new ShopeeAdapter, 'tiktok' => new TiktokAdapter, 'web' => new WebsiteAdapter];
+
+        return view('pages.skipped', [
+            'counts' => (clone $log)->selectRaw('result, COUNT(*) AS total')->groupBy('result')->pluck('total', 'result'),
+            // Đọc giờ và loại từ nội dung gốc: các dòng nạp trước khi có cột event_type, occurred_at để trống hai cột đó.
+            'rows' => $log->orderByDesc('id')->paginate(self::PER_PAGE)->through(fn ($row) => [
+                'event' => $adapters[$row->channel]->toEvent(json_decode($row->raw, true)),
+                'result' => $row->result,
+                'reason' => $row->reason,
+            ]),
         ]);
     }
 

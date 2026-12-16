@@ -15,7 +15,7 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAGES = ['/', '/don-hang', '/don-bi-tu-choi', '/canh-bao', '/doanh-thu'];
+    private const PAGES = ['/', '/don-hang', '/don-bi-tu-choi', '/su-kien-bi-bo-qua', '/canh-bao', '/doanh-thu'];
 
     public function test_guests_are_sent_to_login(): void
     {
@@ -89,6 +89,41 @@ class DashboardTest extends TestCase
         }
         $this->assertCount(23, $shown);
         $this->assertEquals($expected, $shown);
+    }
+
+    /** AC-14. Mã, loại và giờ lấy từ 3 file đơn gốc và expected.json. */
+    public function test_skipped_page_lists_duplicates_and_closings_that_did_not_restock(): void
+    {
+        $this->seed(InitialStockSeeder::class);
+        $this->artisan('orders:import');
+        DB::table('import_log')->update(['event_type' => null, 'occurred_at' => null]); // như các dòng đã nạp trên bản chạy thật
+
+        $html = $this->actingAs(User::factory()->create())->get('/su-kien-bi-bo-qua')->assertOk()
+            ->assertSee('12 bản trùng, 5 sự kiện bỏ qua')->getContent();
+        $page = new DOMDocument;
+        $page->loadHTML('<?xml encoding="utf-8"?>'.$html, LIBXML_NOERROR);
+
+        $duplicates = $ignored = [];
+        foreach ((new DOMXPath($page))->query('//table[1]/tbody/tr') as $row) {
+            [$time, $code, $channel, $event, $result, $reason] = array_map(fn ($cell) => trim($cell->textContent), iterator_to_array($row->getElementsByTagName('td')));
+            if ($result === 'Bản trùng') {
+                $this->assertSame(['Tạo', 'Đơn đã được xử lý trước đó, không trừ tồn lần nữa'], [$event, $reason]);
+                $duplicates[] = $code;
+            } else {
+                $this->assertSame(['Bỏ qua', 'Đơn bị từ chối từ trước, không cộng lại tồn'], [$result, $reason]);
+                $ignored[$code] = [$time, $channel, $event];
+            }
+        }
+
+        $expected = json_decode(file_get_contents(base_path('tests/expected.json')), true)['duplicates'];
+        $this->assertEqualsCanonicalizing(array_column($expected, 'order'), $duplicates);
+        $this->assertEquals([
+            'WEB-0008' => ['06/12/2026 21:00', 'Website', 'Hoàn'],
+            '5800000042' => ['09/12/2026 07:54', 'TikTok Shop', 'Hoàn'],
+            '5800000061' => ['05/12/2026 20:16', 'TikTok Shop', 'Huỷ'],
+            '261200075SPX' => ['07/12/2026 23:59', 'Shopee', 'Hoàn'],
+            '261200093SPX' => ['07/12/2026 06:00', 'Shopee', 'Huỷ'],
+        ], $ignored);
     }
 
     /** @param array<string, mixed> $attributes */

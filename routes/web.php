@@ -15,6 +15,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'inventory'])->name('inventory');
     Route::get('/don-hang', [DashboardController::class, 'orders'])->name('orders');
     Route::get('/don-bi-tu-choi', [DashboardController::class, 'rejected'])->name('rejected');
+    Route::get('/su-kien-bi-bo-qua', [DashboardController::class, 'skipped'])->name('skipped');
     Route::get('/canh-bao', [DashboardController::class, 'alerts'])->name('alerts');
     Route::get('/doanh-thu', [DashboardController::class, 'revenue'])->name('revenue');
 });

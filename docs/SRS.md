@@ -4,7 +4,7 @@
 
 | Mục | Nội dung |
 | :---- | :---- |
-| Phiên bản | 1.6 |
+| Phiên bản | 1.7 |
 | Ngày | 16/12/2026 |
 | Trạng thái | Bản nháp, chờ duyệt |
 | Tác giả | Nguyễn Quốc Phong |
@@ -24,6 +24,7 @@ Tài liệu này mô tả hệ thống phải làm gì. Cách hiện thực (c�
 | 1.4 | 16/12/2026 | Khôi phục dòng 1.0 và mô tả của 1.1 trong Lịch sử thay đổi; thêm AC-11, AC-12, AC-13 cho FR-05, FR-17, FR-18; ma trận truy vết thêm cột Tiêu chí nghiệm thu, dòng NFR-09 và lý do không có IF-02, IF-03, NFR-04, NFR-11; ghi rõ hai chương trình đối chiếu không mô phỏng AS-04. Hành vi của hệ thống không đổi. |
 | 1.5 | 16/12/2026 | Cập nhật ma trận truy vết theo các test mới cho AC-01, AC-04, AC-08, AC-09, AC-10, AC-13 và dòng 6, 7, 8, 12 của Bảng chuyển trạng thái. Yêu cầu và hành vi của hệ thống không đổi. |
 | 1.6 | 16/12/2026 | Ghi kết quả đo NFR-03 và thử NFR-08 trên Render vào ma trận truy vết. Yêu cầu và hành vi của hệ thống không đổi. |
+| 1.7 | 16/12/2026 | Thêm trang Sự kiện bị bỏ qua: FR-19, AC-14; AC-12 áp dụng cho 6 trang dữ liệu. Quy tắc trừ và cộng tồn không đổi. |
 
 # Mục đích và phạm vi
 
@@ -146,6 +147,7 @@ Mỗi khoá đơn luôn ở đúng một trạng thái. Trạng thái chỉ đ�
 | FR-16 | Trang cảnh báo: danh sách mã đang dưới mức tối thiểu, gồm mã, tên sản phẩm, kho, tồn hiện tại, tồn tối thiểu và số còn thiếu. | Must | Tay, Test |
 | FR-17 | Mọi trang yêu cầu đăng nhập; người chưa đăng nhập được chuyển về trang đăng nhập. | Should | Test |
 | FR-18 | Báo cáo doanh thu theo ngày và theo kênh, theo định nghĩa ở AS-07. | Should | Test |
+| FR-19 | Trang sự kiện bị bỏ qua: số bản trùng, số sự kiện bỏ qua và danh sách từng sự kiện gồm thời điểm, mã đơn, kênh, loại sự kiện (tạo, huỷ, hoàn), kết quả và lý do. Nạp lại dữ liệu thì các sự kiện bị bỏ qua của lượt đó cũng được liệt kê. | Should | Tay, Test |
 
 # Quy tắc nghiệp vụ
 
@@ -187,7 +189,7 @@ Mỗi khoá đơn luôn ở đúng một trạng thái. Trạng thái chỉ đ�
 
 # Giao diện người dùng
 
-Ứng dụng có 6 màn hình: đăng nhập, tồn kho, đơn hàng, đơn bị từ chối, cảnh báo, báo cáo doanh thu. Nội dung từng màn hình theo FR-13 đến FR-18. Bản này chưa có wireframe; giao diện tham chiếu là trang chạy thử.
+Ứng dụng có 7 màn hình: đăng nhập, tồn kho, đơn hàng, đơn bị từ chối, sự kiện bị bỏ qua, cảnh báo, báo cáo doanh thu. Nội dung từng màn hình theo FR-13 đến FR-19. Bản này chưa có wireframe; giao diện tham chiếu là trang chạy thử.
 
 # Giả định và quyết định
 
@@ -217,8 +219,9 @@ Mỗi khoá đơn luôn ở đúng một trạng thái. Trạng thái chỉ đ�
 | AC-09 | Sự kiện của 3 kênh với 3 định dạng thời gian | Hiển thị trên trang đơn hàng | Giờ hiển thị trùng giờ gốc theo giờ Việt Nam |
 | AC-10 | Sự kiện huỷ hoặc hoàn của một khoá đơn đã đến trước | Nhận sự kiện tạo của khoá đơn đó | Tồn không đổi; đơn ở trạng thái Huỷ trước khi tạo, hiển thị là Đã huỷ hoặc Đã hoàn |
 | AC-11 | Một lượt nạp có sự kiện mang mã sản phẩm, kho hoặc trạng thái lạ, lẫn với sự kiện hợp lệ | Nạp các sự kiện đó | Sự kiện lạ không làm đổi tồn, không tạo đơn, được ghi là không hợp lệ kèm lý do; các sự kiện hợp lệ vẫn được xử lý |
-| AC-12 | Người dùng chưa đăng nhập | Mở bất kỳ trang nào trong 5 trang dữ liệu | Được chuyển về trang đăng nhập, không thấy dữ liệu |
+| AC-12 | Người dùng chưa đăng nhập | Mở bất kỳ trang nào trong 6 trang dữ liệu | Được chuyển về trang đăng nhập, không thấy dữ liệu |
 | AC-13 | Một đơn đã trừ tồn, tạo ngày D, đang được tính vào doanh thu ngày D | Nhận sự kiện huỷ hoặc hoàn của đơn đó vào ngày khác | Doanh thu ngày D của kênh đó giảm đúng giá trị đơn; doanh thu ngày huỷ hoặc hoàn không đổi |
+| AC-14 | Đã nạp dữ liệu mẫu một lần | Mở trang sự kiện bị bỏ qua | Có đúng 12 bản trùng và 5 sự kiện huỷ hoặc hoàn của đơn bị từ chối, mỗi dòng có lý do |
 
 ## Kết quả mong đợi trên dữ liệu mẫu
 
@@ -285,6 +288,7 @@ Trạng thái: đã đối chiếu với mã nguồn và bộ test ngày 16/12/2
 | FR-16 | — | DashboardController::alerts, pages/alerts.blade.php | DashboardTest: test_pages_show_imported_data; Tay: các cột của bảng |
 | FR-17 | AC-12 | routes/web.php (middleware auth), LoginController | DashboardTest: test_guests_are_sent_to_login, test_login_and_logout |
 | FR-18 | AC-13 | View revenue_daily, DashboardController::revenue | DashboardTest: test_revenue_counts_only_active_orders_by_vietnam_day; ImportOrdersTest: test_revenue_uses_the_vietnam_day_and_only_active_orders, test_closing_an_order_later_lowers_revenue_of_the_day_it_was_placed; GoldenTest: test_sample_data_gives_the_expected_result |
+| FR-19 | AC-14 | DashboardController::skipped, pages/skipped.blade.php | DashboardTest: test_skipped_page_lists_duplicates_and_closings_that_did_not_restock; Tay: đã xem trang trên máy tính và cỡ điện thoại |
 | BR-01 | AC-02, AC-07 | Khoá dòng tồn trong OrderProcessor::handleNew; ràng buộc inventory_qty_not_negative | GoldenTest: test_database_refuses_negative_stock, test_stock_matches_the_ledger_after_every_event |
 | BR-02 | AC-03, AC-08 | OrderProcessor::handleNew; khoá duy nhất (channel, external_id) của bảng orders | OrderProcessorTest: test_duplicate_order_takes_stock_once, test_new_order_sent_again_after_cancel_does_not_take_stock, test_database_refuses_two_orders_with_the_same_code |
 | BR-03 | AC-04, AC-05 | OrderProcessor::handleClose | OrderProcessorTest: test_cancel_and_return_restock_exactly_once, test_return_after_cancel_does_not_restock_again |
@@ -297,7 +301,7 @@ Trạng thái: đã đối chiếu với mã nguồn và bộ test ngày 16/12/2
 | IF-05 | AC-05, AC-10 | OrderProcessor::handleNew, handleClose | OrderProcessorTest: test_events_after_an_early_cancel_never_move_stock, test_new_order_sent_again_after_cancel_does_not_take_stock, test_event_that_keeps_the_state_is_logged_with_a_reason; ImportOrdersTest: test_order_returned_in_an_earlier_import_takes_no_stock, test_order_closed_before_creation_is_shown_as_cancelled_or_returned |
 | NFR-01 | AC-09 | ChannelAdapter::TIMEZONE, cột timestamptz, config/app.php | ChannelAdapterTest: test_three_channels_become_the_same_event; ImportOrdersTest: test_orders_page_shows_vietnam_time_for_every_channel; đã đối chiếu 3 đơn mẫu ở bảng Kết quả mong đợi trong cơ sở dữ liệu |
 | NFR-02 | — | ImportOrders | Đo tay ngày 16/12/2026: 1,7–2,8 giây với PostgreSQL trên cùng máy, đạt. Nạp từ Việt Nam lên Supabase châu Âu nằm ngoài điều kiện đo |
-| NFR-03 | — | DashboardController, chỉ mục cơ sở dữ liệu | Đo tay ngày 16/12/2026 trên Render khi đang chạy, từ Việt Nam, DevTools tắt cache, mỗi trang một lần, thời gian Load: tồn kho 1,28 giây; đơn hàng 1,52; đơn bị từ chối 1,56; cảnh báo 1,45; doanh thu 2,04, đạt. Trang đăng nhập khoảng 1 giây. Trên máy: 5 trang dưới 1 giây |
+| NFR-03 | — | DashboardController, chỉ mục cơ sở dữ liệu | Đo tay ngày 16/12/2026 trên Render khi đang chạy, từ Việt Nam, DevTools tắt cache, mỗi trang một lần, thời gian Load: tồn kho 1,28 giây; đơn hàng 1,52; đơn bị từ chối 1,56; cảnh báo 1,45; doanh thu 2,04, đạt. Trang đăng nhập khoảng 1 giây. Trên máy: 5 trang dưới 1 giây. Trang sự kiện bị bỏ qua chưa đo trên Render |
 | NFR-05 | AC-11 | ImportOrders::handle | ImportOrdersTest: test_bad_entries_are_logged_and_the_rest_still_runs. Chỉ áp dụng cho lỗi dữ liệu; lỗi cơ sở dữ liệu làm dừng lượt nạp, nạp lại thì an toàn theo BR-07 |
 | NFR-06 | — | .gitignore, .env.example, model User, HTTPS của Render | SeederTest: test_demo_user_is_created_once_with_a_hashed_password; Tay: quét lịch sử git chỉ thấy giá trị mẫu trong .env.example; http tự chuyển sang https |
 | NFR-07 | — | Chưa làm ở bản này | Không áp dụng; xem Phạm vi cho bản production |

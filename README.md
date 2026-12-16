@@ -52,7 +52,7 @@ flowchart TD
     C --> D[Gộp 3 kênh, sắp theo thời gian]
     D --> E[OrderProcessor<br>xử lý từng lượt gửi]
     E --> DB
-    DB --> F[Trang web: tồn kho, đơn hàng,<br>đơn bị từ chối, cảnh báo, doanh thu]
+    DB --> F[Trang web: tồn kho, đơn hàng,<br>đơn bị từ chối, sự kiện bị bỏ qua,<br>cảnh báo, doanh thu]
 ```
 
 `OrderProcessor` xử lý mỗi lượt gửi trong một transaction có khoá dòng tồn:
