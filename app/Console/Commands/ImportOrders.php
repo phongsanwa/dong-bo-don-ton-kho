@@ -12,7 +12,9 @@ use JsonException;
 
 class ImportOrders extends Command
 {
-    protected $signature = 'orders:import {dir? : Thư mục chứa 3 file đơn, mặc định là database/data}';
+    protected $signature = 'orders:import
+        {dir? : Thư mục chứa 3 file đơn, mặc định là database/data}
+        {--file=* : Đường dẫn từng file, thay cho thư mục. Cần đủ cả 3 file, thứ tự tuỳ ý}';
 
     protected $description = 'Nạp đơn của cả 3 kênh, gộp lại và xử lý theo thứ tự thời gian';
 
@@ -27,20 +29,29 @@ class ImportOrders extends Command
         OrderProcessor::REJECTED => 'Từ chối vì thiếu tồn',
         OrderProcessor::DUPLICATE => 'Gửi trùng, bỏ qua',
         OrderProcessor::RESTOCKED => 'Huỷ/hoàn, đã cộng lại tồn',
-        OrderProcessor::IGNORED => 'Huỷ/hoàn, không có gì để cộng',
+        OrderProcessor::IGNORED => 'Huỷ/hoàn, không làm đổi tồn',
         OrderProcessor::INVALID => 'Dữ liệu lỗi',
     ];
 
     public function handle(OrderProcessor $processor): int
     {
         $dir = $this->argument('dir') ?? database_path('data');
+        $paths = $this->option('file') ?: array_map(fn ($name) => "{$dir}/{$name}", array_keys(self::FILES));
+
+        // Nhận ra kênh qua tên file.
+        $names = array_map(basename(...), $paths);
+        if (count($names) !== count(self::FILES) || array_diff(array_keys(self::FILES), $names)) {
+            $this->error('Cần đúng 3 file: '.implode(', ', array_keys(self::FILES)).'. Chưa xử lý đơn nào.');
+
+            return self::FAILURE;
+        }
 
         // Đọc đủ cả 3 file rồi mới xử lý: thiếu một kênh sẽ làm sai thứ tự và sai tồn.
         $batches = [];
-        foreach (self::FILES as $file => $adapter) {
-            $content = @file_get_contents("{$dir}/{$file}");
+        foreach (array_combine($names, $paths) as $file => $path) {
+            $content = @file_get_contents($path);
             if ($content === false) {
-                $this->error("Không đọc được {$dir}/{$file}. Chưa xử lý đơn nào.");
+                $this->error("Không đọc được {$path}. Chưa xử lý đơn nào.");
 
                 return self::FAILURE;
             }
@@ -59,7 +70,7 @@ class ImportOrders extends Command
                 return self::FAILURE;
             }
 
-            $batches[] = [app($adapter), $rows];
+            $batches[] = [app(self::FILES[$file]), $rows];
         }
 
         $counts = array_fill_keys(array_keys(self::LABELS), 0);
@@ -76,8 +87,9 @@ class ImportOrders extends Command
             }
         }
 
-        // usort giữ nguyên thứ tự khi trùng thời gian: Shopee, TikTok, Web, rồi đến vị trí trong file.
-        usort($events, fn ($a, $b) => $a->occurredAt <=> $b->occurredAt);
+        // Trùng thời gian: Shopee, TikTok, Web, rồi đến vị trí trong file (usort giữ nguyên thứ tự).
+        $rank = array_flip(array_map(fn ($adapter) => app($adapter)->channel(), array_values(self::FILES)));
+        usort($events, fn ($a, $b) => [$a->occurredAt, $rank[$a->channel]] <=> [$b->occurredAt, $rank[$b->channel]]);
 
         foreach ($events as $event) {
             try {

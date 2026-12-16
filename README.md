@@ -36,6 +36,7 @@ Với XAMPP: bỏ dấu `;` trước `extension=pdo_pgsql` trong `php.ini`.
 | Việc khác | Lệnh |
 |---|---|
 | Nạp file đơn ở thư mục khác | `php artisan orders:import {thư mục}` |
+| Chỉ rõ từng file (đủ 3 file, thứ tự tuỳ ý) | `php artisan orders:import --file=a/don_web.json --file=b/don_shopee.json --file=c/don_tiktok.json` |
 | Xoá hết và làm lại từ đầu | `php artisan migrate:fresh --seed` |
 | Chạy test (cần database trên máy, không đụng tới `.env`) | `php artisan test` |
 
@@ -60,6 +61,7 @@ flowchart TD
 | Đơn mới | Đã có | Bỏ qua, không trừ lần nữa |
 | Huỷ/hoàn | Đã trừ tồn | Cộng lại tồn một lần |
 | Huỷ/hoàn | Bị từ chối, đã huỷ/hoàn hoặc chưa từng có | Không cộng |
+| Đơn mới | Lượt huỷ/hoàn đã tới trước | Lưu là đã huỷ/hoàn, không trừ tồn |
 
 Mọi lượt gửi đều được ghi vào `import_log`, mọi lần tồn thay đổi ghi vào
 `stock_movements`. Database có `CHECK (qty >= 0)` nên tồn không thể âm.
@@ -114,6 +116,7 @@ Tồn cuối kỳ:
   (+07:00) cũng được đổi về giờ Việt Nam trước khi sắp xếp.
 - Cảnh báo là mọi mã đang dưới mức tối thiểu tại từng kho, kể cả mã đã thấp từ đầu kỳ.
 - Đơn đã bị từ chối mà gửi lại thì vẫn bị từ chối.
+- Lượt huỷ/hoàn tới trước lượt tạo: đơn coi như đã huỷ/hoàn, không trừ tồn. Dữ liệu mẫu không có trường hợp này.
 - Trạng thái, kho hoặc mã lạ: không đổi tồn, ghi lỗi vào `import_log`.
 - Giá phải là số nguyên, dạng số hoặc chuỗi đều được. Giá viết kiểu khác như `"3,290,000"` bị ghi lỗi,
   không tự đoán.
@@ -153,8 +156,10 @@ Quy tắc giao cho AI ở [CLAUDE.md](CLAUDE.md).
   dòng sản phẩm TikTok được đổi sang số, tổng tiền khớp file gốc. Đã thêm test (D05, E10).
 - Đưa ra danh sách 7 nhóm test cần có (so với `tests/expected.json`, nạp lại, tồn sau từng sự kiện, dữ liệu
   lạ, chạy song song, doanh thu, trang web) và yêu cầu cố tình phá 4 quy tắc để thử test. AI viết test.
-  Kết quả: 152 test đạt, cả 4 quy tắc bị phá đều có test báo lỗi
+  Kết quả: 158 test đạt, cả 4 quy tắc bị phá đều có test báo lỗi
   ([bảng kết quả](docs/unit-test.md#4-cố-tình-phá-quy-tắc-mutation-test-thủ-công)).
+- Hỏi trường hợp lượt huỷ tới trước lượt tạo. Kết quả: code cũ vẫn trừ tồn cho đơn đã huỷ. Duyệt cách sửa,
+  AI sửa code và thêm test (C13, C14, B26, B27).
 - Tạo và cấu hình GitHub, Supabase, Render; đăng nhập và thử tìm kiếm trên web thật.
 
 **Tổng thời gian thực làm:** _chưa điền_

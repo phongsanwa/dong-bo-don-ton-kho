@@ -153,6 +153,30 @@ class OrderProcessorTest extends TestCase
         $this->assertSame(0, Order::count());
     }
 
+    public function test_events_after_an_early_cancel_never_move_stock(): void
+    {
+        $this->send(EventType::Cancelled, ['B' => 2]);
+        $this->send(EventType::Returned, ['B' => 2]);
+
+        // Đặt nhiều hơn tồn: vẫn là đơn đã huỷ (lượt đóng đầu tiên), không phải đơn bị từ chối.
+        $this->assertSame('ignored', $this->send(EventType::New, ['B' => 2]));
+        $this->assertSame('duplicate', $this->send(EventType::New, ['B' => 2]));
+        $this->assertSame('ignored', $this->send(EventType::Cancelled, ['B' => 2]));
+
+        $this->assertSame('cancelled', Order::sole()->status);
+        $this->assertNull(Order::sole()->shortages);
+        $this->assertSame(1, $this->qty('B'));
+        $this->assertDatabaseCount('stock_movements', 0);
+    }
+
+    public function test_early_cancel_only_affects_the_same_channel(): void
+    {
+        $this->send(EventType::Cancelled, ['A' => 3], channel: 'shopee');
+
+        $this->assertSame('accepted', $this->send(EventType::New, ['A' => 3], channel: 'web'));
+        $this->assertSame(7, $this->qty('A'));
+    }
+
     public function test_unknown_sku_changes_nothing(): void
     {
         try {

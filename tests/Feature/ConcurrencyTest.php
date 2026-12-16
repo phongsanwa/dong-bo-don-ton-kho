@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use Carbon\CarbonImmutable;
 use Database\Seeders\InitialStockSeeder;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +69,7 @@ class ConcurrencyTest extends TestCase
         DB::beginTransaction();
         DB::select("SELECT qty FROM inventory WHERE sku = 'SP005' AND warehouse = 'HN' FOR UPDATE");
 
+        $ended = $transactions = [];
         $processes = array_map(function ($dir) use ($env) {
             $process = new Process([PHP_BINARY, 'artisan', 'orders:import', $dir], base_path(), $env, timeout: 60);
             $process->start();
@@ -80,17 +82,50 @@ class ConcurrencyTest extends TestCase
             do {
                 usleep(50_000);
                 DB::select('SELECT pg_stat_clear_snapshot()'); // không thì cả transaction chỉ thấy số liệu cũ
-                $waiting = DB::selectOne("SELECT COUNT(*) AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'")->n;
-            } while ($waiting < count($dirs) && microtime(true) < $deadline);
+                $transactions = DB::select(<<<'SQL'
+                    SELECT pid, EXTRACT(EPOCH FROM xact_start)::float AS started FROM pg_stat_activity
+                    WHERE datname = current_database() AND wait_event_type = 'Lock' ORDER BY xact_start
+                SQL);
+            } while (count($transactions) < count($dirs) && microtime(true) < $deadline);
         } finally {
+            $released = microtime(true);
             DB::rollBack();
-            array_map(fn ($process) => $process->wait(), $processes);
+            while (count($ended) < count($processes)) {
+                foreach ($processes as $i => $process) {
+                    $process->checkTimeout();
+                    if (! isset($ended[$i]) && ! $process->isRunning()) {
+                        $ended[$i] = microtime(true);
+                    }
+                }
+                usleep(1_000);
+            }
         }
 
-        $this->assertSame(count($dirs), $waiting, 'Các tiến trình chưa thật sự tranh nhau');
+        $started = array_map(fn ($process) => $process->getStartTime(), $processes);
+        $this->printTimes($started, $ended, $transactions, $released);
+
+        $this->assertCount(count($dirs), $transactions, 'Các tiến trình chưa thật sự tranh nhau');
+        $this->assertLessThan(min($ended), max($started), 'Hai tiến trình không chạy chồng nhau');
+        $this->assertLessThan($released, max(array_column($transactions, 'started')), 'Hai transaction không mở cùng lúc');
         foreach ($processes as $process) {
             $this->assertTrue($process->isSuccessful(), $process->getOutput().$process->getErrorOutput());
         }
+    }
+
+    /** In mốc thời gian để thấy hai tiến trình chạy chồng nhau. */
+    private function printTimes(array $started, array $ended, array $transactions, float $released): void
+    {
+        $time = fn (float $t) => CarbonImmutable::createFromTimestamp($t, config('app.timezone'))->format('H:i:s.v');
+        $lines = ["\n  {$this->name()}"];
+        foreach ($started as $i => $start) {
+            $lines[] = sprintf('    tiến trình %d      bắt đầu %s  kết thúc %s', $i + 1, $time($start), $time($ended[$i]));
+        }
+        foreach ($transactions as $row) {
+            $lines[] = sprintf('    transaction %-6d mở %s, đang chờ khoá', $row->pid, $time($row->started));
+        }
+        $lines[] = "    thả khoá {$time($released)}; cùng chạy ".round((min($ended) - max($started)) * 1000).' ms';
+
+        fwrite(STDERR, implode("\n", $lines)."\n");
     }
 
     private function stock(): int

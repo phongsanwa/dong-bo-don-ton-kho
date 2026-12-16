@@ -9,7 +9,8 @@ Laravel 12, Blade, PostgreSQL. Nạp đơn 3 kênh, trừ/cộng tồn 2 kho, xe
 2. Một đơn được xác định bằng kênh + mã đơn. Gửi lại nhiều lần chỉ trừ tồn một lần.
 3. Thiếu tồn ở bất kỳ dòng nào: từ chối cả đơn, không trừ dòng nào, ghi lý do. Tồn không bao giờ âm.
 4. Huỷ/hoàn chỉ cộng lại tồn một lần, và chỉ khi đơn đã trừ tồn. Đơn bị từ chối thì không cộng.
-5. Cảnh báo khi tồn **nhỏ hơn** mức tối thiểu, xét riêng từng kho. Cảnh báo không chặn bán.
+5. Lượt huỷ/hoàn tới trước lượt tạo: lưu đơn là đã huỷ/hoàn, không trừ tồn.
+6. Cảnh báo khi tồn **nhỏ hơn** mức tối thiểu, xét riêng từng kho. Cảnh báo không chặn bán.
 
 ## Thời gian
 

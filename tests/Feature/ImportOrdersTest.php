@@ -98,6 +98,69 @@ class ImportOrdersTest extends TestCase
         $this->assertSame(['S', 'T', 'W'], DB::table('import_log')->orderBy('id')->pluck('external_id')->all());
     }
 
+    /** Ba đơn cùng giờ tranh một sản phẩm: đổi thứ tự file thì người được mua vẫn không đổi. */
+    public function test_file_order_does_not_change_who_wins_a_tie(): void
+    {
+        $time = '2026-12-01 09:00';
+        $this->files([$this->shopee('S', $time)], [$this->tiktok('T', $time)], [$this->web('W', $time)]);
+
+        $this->artisan('orders:import', ['--file' => [
+            "{$this->dir}/don_web.json", "{$this->dir}/don_tiktok.json", "{$this->dir}/don_shopee.json",
+        ]])->assertSuccessful();
+
+        $this->assertSame(['S', 'T', 'W'], DB::table('import_log')->orderBy('id')->pluck('external_id')->all());
+        $this->assertSame(['S'], Order::where('status', 'accepted')->pluck('external_id')->all());
+    }
+
+    public function test_file_list_must_contain_each_channel_once(): void
+    {
+        $this->files([$this->shopee('S', '2026-12-01 09:00')]);
+        [$shopee, $tiktok, $web] = array_map(fn ($c) => "{$this->dir}/don_{$c}.json", ['shopee', 'tiktok', 'web']);
+
+        foreach ([[$shopee], [$shopee, $tiktok], [$shopee, $shopee, $web], [$shopee, $tiktok, $web, $web], [$shopee, $tiktok, 'la.json']] as $files) {
+            $this->artisan('orders:import', ['--file' => $files])->assertFailed();
+        }
+        $this->assertDatabaseCount('import_log', 0);
+    }
+
+    public function test_order_cancelled_before_it_was_created_takes_no_stock(): void
+    {
+        $this->files([
+            $this->shopee('S', '2026-12-01 10:00'),
+            $this->shopee('S', '2026-12-01 09:00', 'CANCELLED'),
+        ]);
+        $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+
+        $this->assertClosedWithoutStock('cancelled', 'Đơn đã huỷ trước khi lượt tạo tới, không trừ tồn', '10:00', '09:00');
+    }
+
+    /** Lượt hoàn được nạp trước, lượt tạo (có giờ sớm hơn) tới ở lần nạp sau. */
+    public function test_order_returned_in_an_earlier_import_takes_no_stock(): void
+    {
+        $this->files([$this->shopee('S', '2026-12-01 10:00', 'TO_RETURN')]);
+        $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+        $this->assertSame(0, Order::count());
+
+        $this->files([$this->shopee('S', '2026-12-01 09:00')]);
+        $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+
+        $this->assertClosedWithoutStock('returned', 'Đơn đã hoàn trước khi lượt tạo tới, không trừ tồn', '09:00', '10:00');
+    }
+
+    private function assertClosedWithoutStock(string $status, string $reason, string $ordered, string $closed): void
+    {
+        $this->assertSame([
+            ['ignored', 'Huỷ/hoàn một đơn chưa từng nhận'],
+            ['ignored', $reason],
+        ], DB::table('import_log')->orderBy('id')->get()->map(fn ($r) => [$r->result, $r->reason])->all());
+
+        $order = Order::sole();
+        $this->assertSame([$status, $ordered, $closed], [$order->status, $order->ordered_at->format('H:i'), $order->closed_at->format('H:i')]);
+        $this->assertSame(1, DB::table('inventory')->where('sku', 'A')->value('qty'));
+        $this->assertDatabaseCount('stock_movements', 0);
+        $this->assertDatabaseCount('revenue_daily', 0);
+    }
+
     public function test_bad_entries_are_logged_and_the_rest_still_runs(): void
     {
         $this->files([

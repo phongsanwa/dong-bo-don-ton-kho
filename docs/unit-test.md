@@ -7,7 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
-| Lần chạy mới nhất (16/12/2026) | 152 test: **152 đạt**, thêm C08 đến C10, D05, E06 đến E10, F11, G04, G05, H01 đến H07 |
+| Lần chạy mới nhất (16/12/2026) | 158 test: **158 đạt**, thêm B26, B27, thêm C08 đến C14, D05, E06 đến E10, F11, G04, G05, H01 đến H07 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -21,6 +21,7 @@ sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
 | V3 | Ngày không tồn tại, ví dụ `31/02/2026` (TikTok, website) | Nhận đơn và hiểu thành 03/03, làm sai thứ tự xử lý | PHP tự đẩy ngày sang tháng sau, chỉ để lại cảnh báo | Có cảnh báo khi đọc ngày thì báo lỗi | 2 | Đạt |
 | V4 | Mở trang tồn kho với `?q[]=x` | Lỗi 500 | Không kiểm tra kiểu của ô tìm kiếm | Kiểm tra `q` là chuỗi, tối đa 50 ký tự | 1 | Đạt |
 | V5 | Số lượng là `true` (cả 3 kênh) | Được hiểu là 1 | `filter_var(true)` của PHP trả về 1 | Từ chối giá trị đúng/sai | 3 (thêm sau) | Đạt |
+| V6 | Lượt huỷ/hoàn tới trước lượt tạo | Đơn khách đã huỷ vẫn được nhận và trừ tồn | Lượt huỷ chưa có đơn bị bỏ qua, không được xem lại khi lượt tạo tới | Lưu loại lượt gửi trong `import_log`; lượt tạo tới sau thì lưu đơn là đã huỷ/hoàn | 3 (thêm sau) | Đạt |
 
 Không case nào ở trên xuất hiện trong dữ liệu mẫu, nên kết quả dữ liệu mẫu không đổi
 trước và sau khi sửa.
@@ -47,7 +48,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | A12 | Website: ngày 31/02, tháng 13, giờ 25 | Báo lỗi | 3 | V3 |
 | A13 | TikTok: ngày 31/02, thiếu múi giờ | Báo lỗi | 2 | V3 |
 
-### 2.2. Quy tắc trừ và cộng tồn: `OrderProcessorTest` (25 test)
+### 2.2. Quy tắc trừ và cộng tồn: `OrderProcessorTest` (27 test)
 
 | Mã | Case | Kết quả mong đợi |
 |---|---|---|
@@ -76,8 +77,10 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | B23 | Cố lưu hai đơn cùng kênh, cùng mã | Database từ chối |
 | B24 | Tồn bằng mức tối thiểu, rồi xuống dưới | Chỉ cảnh báo khi xuống dưới |
 | B25 | Tồn tăng lại sau khi huỷ | Hết cảnh báo |
+| B26 | Huỷ, hoàn tới trước; sau đó tạo, tạo lại, huỷ lại | Đơn đã huỷ, tồn không đổi lần nào |
+| B27 | Huỷ tới trước ở Shopee, đơn cùng mã ở website | Đơn website vẫn được nhận |
 
-### 2.3. Lệnh nạp đơn: `ImportOrdersTest` (10 test)
+### 2.3. Lệnh nạp đơn: `ImportOrdersTest` (14 test)
 
 | Mã | Case | Kết quả mong đợi | Ghi chú |
 |---|---|---|---|
@@ -91,6 +94,10 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | C08 | Mã sản phẩm, kho, trạng thái lạ ở cả 3 kênh | 9 lượt ghi lỗi `invalid`, đơn tốt vẫn chạy | |
 | C09 | Huỷ hai lần, hoàn sau huỷ, huỷ đơn chưa từng tạo | Cộng lại một lần, các lượt sau ghi `ignored` kèm lý do | |
 | C10 | Doanh thu của đơn lúc 00:30 giờ Việt Nam (17:30 UTC hôm trước) | Tính vào ngày Việt Nam, bỏ đơn từ chối, huỷ, hoàn | |
+| C11 | Ba đơn cùng giờ tranh một sản phẩm, đưa file theo thứ tự ngược | Shopee vẫn được nhận | |
+| C12 | Danh sách file thiếu kênh, trùng kênh hoặc tên lạ | Không xử lý đơn nào | |
+| C13 | Huỷ có giờ sớm hơn lượt tạo, cùng một lần nạp | Đơn đã huỷ, không trừ tồn, không tính doanh thu | V6 |
+| C14 | Hoàn được nạp trước, lượt tạo tới ở lần nạp sau | Đơn đã hoàn, không trừ tồn, không tính doanh thu | V6 |
 
 ### 2.4. Nạp tồn đầu kỳ: `SeederTest` (5 test)
 
@@ -150,13 +157,13 @@ của dự án và không phải đáp án của công ty.
 | H06 | Sau từng sự kiện trong 250 sự kiện | Không tồn âm; tồn = đầu kỳ + tổng `stock_movements` |
 | H07 | Ghi tồn âm thẳng vào database bằng 3 cách | Database từ chối |
 
-Thứ tự 3 file nằm cố định trong lệnh `orders:import`, nên H04 tự gộp và sắp xếp giống lệnh đó
-rồi gọi `OrderProcessor`.
+H04 gọi lệnh `orders:import --file=...` thật với từng thứ tự file.
 
 ## 3. Kiểm tra chạy song song
 
 G04 và G05 nằm trong `php artisan test` (`ConcurrencyTest`): chạy hai lệnh `orders:import` thật, giữ khoá
-tồn tới khi cả hai cùng chờ rồi mới thả. G01 đến G03 làm thủ công.
+tồn tới khi cả hai cùng chờ rồi mới thả. Test in giờ bắt đầu, kết thúc của từng tiến trình.
+G01 đến G03 làm thủ công.
 
 | Mã | Case | Kết quả | |
 |---|---|---|---|
@@ -168,15 +175,17 @@ tồn tới khi cả hai cùng chờ rồi mới thả. G01 đến G03 làm th�
 
 ## 4. Cố tình phá quy tắc (mutation test thủ công)
 
-Phá từng quy tắc trong code, chạy cả 152 test rồi hoàn tác. Mọi lần phá đều bị phát hiện.
+Phá từng quy tắc trong code, chạy cả 158 test rồi hoàn tác. Mọi lần phá đều bị phát hiện.
 
 | Quy tắc bị phá | Cách phá | Test đỏ | Nhóm test đỏ |
 |---|---|---:|---|
-| Chặn trùng | Bỏ kiểm tra đơn đã có | 27 | Golden 10, SampleData 10, OrderProcessor 4, Dashboard 2, Concurrency 1 |
+| Chặn trùng | Bỏ kiểm tra đơn đã có | 28 | Golden 10, SampleData 10, OrderProcessor 5, Dashboard 2, Concurrency 1 |
 | Chặn trùng | Đơn trùng vẫn trừ tồn | 21 | Golden 10, SampleData 6, OrderProcessor 3, Dashboard 2 |
 | Không cộng khi huỷ đơn bị từ chối | Cộng tồn cho cả đơn bị từ chối | 17 | Golden 9, SampleData 4, OrderProcessor 2, Dashboard 2 |
 | Giờ website +07:00 | Hiểu giờ website là UTC | 14 | Golden 9, ChannelAdapter 2, ImportOrders 2, Dashboard 1 |
 | Từ chối cả đơn | Vẫn trừ các mã còn đủ hàng | 14 | Golden 9, SampleData 4, OrderProcessor 1 |
+| Trùng giờ: Shopee, TikTok, Website | Chỉ sắp theo thời gian, theo thứ tự đọc file | 1 | ImportOrders 1 (C11) |
+| Huỷ/hoàn tới trước lượt tạo | Quên lượt huỷ/hoàn đó | 3 | ImportOrders 2, OrderProcessor 1 |
 
 - Khi bỏ kiểm tra trùng, database vẫn chặn bằng `UNIQUE (channel, external_id)`: lệnh nạp báo lỗi và dừng,
   không trừ tồn hai lần.

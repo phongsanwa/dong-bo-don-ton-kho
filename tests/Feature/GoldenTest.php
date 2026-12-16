@@ -145,19 +145,16 @@ class GoldenTest extends TestCase
         }
     }
 
-    /**
-     * Thứ tự đọc file nằm cố định trong lệnh orders:import, nên test này tự gộp và sắp xếp như lệnh đó.
-     *
-     * @param  list<string>  $channels
-     */
+    /** @param  list<string>  $channels */
     #[DataProvider('fileOrders')]
     public function test_order_of_the_three_files_does_not_matter(array $channels): void
     {
-        foreach ($this->events($channels) as $event) {
-            app(OrderProcessor::class)->process($event);
-        }
+        $this->artisan('orders:import', [
+            '--file' => array_map(fn ($channel) => database_path("data/don_{$channel}.json"), $channels),
+        ])->assertSuccessful();
 
         $this->assertResultIsExpected();
+        $this->assertSame(250, DB::table('import_log')->count());
     }
 
     public function test_order_of_entries_inside_the_files_does_not_matter(): void
