@@ -7,7 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
-| Lần chạy mới nhất (16/12/2026) | 172 test: **172 đạt**, thêm B26 đến B30, thêm C08 đến C18, D05, E06 đến E11, F11, G04, G05, H01 đến H07 |
+| Lần chạy mới nhất (16/12/2026) | 173 test: **173 đạt**, thêm B26 đến B30, thêm C08 đến C18, D05, E06 đến E11, F11, G04, G05, H01 đến H07 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -48,7 +48,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | A12 | Website: ngày 31/02, tháng 13, giờ 25 | Báo lỗi | 3 | V3 |
 | A13 | TikTok: ngày 31/02, thiếu múi giờ | Báo lỗi | 2 | V3 |
 
-### 2.2. Quy tắc trừ và cộng tồn: `OrderProcessorTest` (36 test)
+### 2.2. Quy tắc trừ và cộng tồn: `OrderProcessorTest` (37 test)
 
 | Mã | Case | Kết quả mong đợi |
 |---|---|---|
@@ -81,7 +81,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | B27 | Huỷ tới trước ở Shopee, đơn cùng mã ở website | Đơn website vẫn được nhận |
 | B28 | Đơn hai mã, đủ tồn (AC-01) | Mỗi mã giảm đúng số lượng của dòng đó |
 | B29 | Lượt huỷ/hoàn ghi kho khác kho lúc tạo (AC-04, AS-06) | Cộng lại vào kho đã trừ |
-| B30 | 7 trường hợp giữ nguyên trạng thái: dòng 6, 7, 8, 12 của Bảng chuyển trạng thái trong SRS | Trạng thái và tồn không đổi, nhật ký có lý do |
+| B30 | 8 trường hợp giữ nguyên trạng thái: dòng 6, 7, 8, 9, 12 của Bảng chuyển trạng thái trong SRS | Trạng thái và tồn không đổi, nhật ký có lý do |
 
 ### 2.3. Lệnh nạp đơn: `ImportOrdersTest` (18 test)
 
@@ -183,22 +183,36 @@ G01 đến G03 làm thủ công.
 
 ## 4. Cố tình phá quy tắc (mutation test thủ công)
 
-Phá từng quy tắc trong code, chạy cả 158 test lúc đó rồi hoàn tác. Mọi lần phá đều bị phát hiện.
+Ngày 16/12/2026: mỗi lần phá một quy tắc trong code, chạy cả 172 test rồi hoàn tác bằng
+`git checkout -- <file>`. Mọi lần phá đều bị phát hiện. Riêng BR-03 chiều
+huỷ sau hoàn lúc đầu không test nào đỏ; đã thêm một trường hợp vào B30 (dòng 9) rồi phá lại, lần này chạy 173 test.
 
-| Quy tắc bị phá | Cách phá | Test đỏ | Nhóm test đỏ |
+| Quy tắc | Cách phá | Số test đỏ | Test bắt rõ nhất |
 |---|---|---:|---|
-| Chặn trùng | Bỏ kiểm tra đơn đã có | 28 | Golden 10, SampleData 10, OrderProcessor 5, Dashboard 2, Concurrency 1 |
-| Chặn trùng | Đơn trùng vẫn trừ tồn | 21 | Golden 10, SampleData 6, OrderProcessor 3, Dashboard 2 |
-| Không cộng khi huỷ đơn bị từ chối | Cộng tồn cho cả đơn bị từ chối | 17 | Golden 9, SampleData 4, OrderProcessor 2, Dashboard 2 |
-| Giờ website +07:00 | Hiểu giờ website là UTC | 14 | Golden 9, ChannelAdapter 2, ImportOrders 2, Dashboard 1 |
-| Từ chối cả đơn | Vẫn trừ các mã còn đủ hàng | 14 | Golden 9, SampleData 4, OrderProcessor 1 |
-| Trùng giờ: Shopee, TikTok, Website | Chỉ sắp theo thời gian, theo thứ tự đọc file | 1 | ImportOrders 1 (C11) |
-| Huỷ/hoàn tới trước lượt tạo | Quên lượt huỷ/hoàn đó | 3 | ImportOrders 2, OrderProcessor 1 |
+| Chặn trùng (BR-02) | Bỏ kiểm tra đơn đã có | 33 | `test_duplicate_order_takes_stock_once` |
+| Chặn trùng (BR-02) | Đơn trùng vẫn trừ tồn | 33 | `test_rejected_order_stays_rejected_when_sent_again` |
+| Không cộng khi huỷ đơn bị từ chối (FR-10) | Cộng tồn cho cả đơn bị từ chối | 19 | `test_cancelling_a_rejected_order_does_not_restock` |
+| Giờ website +07:00 (NFR-01) | Hiểu giờ website là UTC | 15 | `test_three_channels_become_the_same_event` |
+| Từ chối cả đơn (FR-08) | Vẫn trừ các mã còn đủ hàng | 14 | `test_order_is_rejected_whole_when_one_line_is_short` |
+| Trùng giờ: Shopee, TikTok, Website (FR-03) | Chỉ sắp theo thời gian, theo thứ tự đọc file | 1 | `test_file_order_does_not_change_who_wins_a_tie` |
+| Cộng lại tối đa một lần (BR-03) | Cộng lần hai khi **hoàn sau huỷ** | 3 | `test_return_after_cancel_does_not_restock_again` |
+| Cộng lại tối đa một lần (BR-03) | Cộng lần hai khi **huỷ sau hoàn** | 1 (lúc đầu 0) | `test_event_that_keeps_the_state_is_logged_with_a_reason` (dòng 9) |
+| Xử lý đồng thời (BR-06) | Bỏ cả khoá theo đơn và khoá dòng tồn | 2 | `test_only_one_of_two_orders_gets_the_last_sp005` |
+| Xử lý đồng thời (BR-06) | Chỉ bỏ khoá theo đơn | 1 | `test_two_processes_with_the_same_order_take_stock_once` |
+| Xử lý đồng thời (BR-06) | Chỉ bỏ khoá dòng tồn | 1 | `test_only_one_of_two_orders_gets_the_last_sp005` |
+| Bỏ khỏi danh sách khi tồn hồi lại (FR-12) | Giữ cặp (mã, kho) đã từng xuống dưới mức tối thiểu | 1 | `test_alert_disappears_after_restock` |
+| Huỷ/hoàn tới trước lượt tạo (AS-04) | Quên lượt huỷ/hoàn, vẫn trừ tồn | 5 | `test_order_cancelled_before_it_was_created_takes_no_stock` |
+| Lượt tạo đầu của đơn Huỷ trước khi tạo (FR-07) | Coi là bản trùng, không lưu đơn | 5 | `test_order_closed_before_creation_is_shown_as_cancelled_or_returned` |
+| Lượt tạo đầu của đơn Huỷ trước khi tạo (FR-07) | Vẫn lưu đơn, chỉ ghi nhật ký là bản trùng | 3 | `test_events_after_an_early_cancel_never_move_stock` |
+| Doanh thu chỉ tính đơn còn hiệu lực (FR-18) | Tính cả đơn đã huỷ | 14 | `test_closing_an_order_later_lowers_revenue_of_the_day_it_was_placed` |
 
-- Khi bỏ kiểm tra trùng, database vẫn chặn bằng `UNIQUE (channel, external_id)`: lệnh nạp báo lỗi và dừng,
-  không trừ tồn hai lần.
+- Các quy tắc đã thử trước đây được chạy lại trên 172 test, nên số test đỏ khác lần đo cũ trên 158 test.
+  Cách phá "Đơn trùng vẫn trừ tồn" được viết lại nên không so trực tiếp được với số cũ (21).
+- Khi bỏ kiểm tra trùng hoặc bỏ khoá, database vẫn chặn bằng `UNIQUE (channel, external_id)` và ràng buộc
+  tồn không âm: lệnh nạp báo lỗi và dừng, không trừ tồn sai. Test đỏ vì lệnh nạp phải chạy xong bình thường.
 - Khi sai giờ website, `SampleDataTest` không phát hiện được vì tồn cuối kỳ không đổi. Phải so giờ đặt,
   lý do từ chối và doanh thu theo ngày mới thấy.
+- Dữ liệu mẫu không phát hiện được lỗi ở BR-03, BR-06, FR-12, AS-04 và FR-07; chỉ test tự dựng bắt được.
 
 ## 5. Chưa có test tự động
 

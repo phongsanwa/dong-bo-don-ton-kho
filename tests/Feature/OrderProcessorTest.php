@@ -353,6 +353,7 @@ class OrderProcessorTest extends TestCase
         yield 'dòng 7: bị từ chối, hoàn' => [[$new], $return, 'ignored', 'rejected'];
         yield 'dòng 8: đã cộng lại vì huỷ, tạo' => [[$new, $cancel], $new, 'duplicate', 'cancelled'];
         yield 'dòng 8: đã cộng lại vì hoàn, tạo' => [[$new, $return], $new, 'duplicate', 'returned'];
+        yield 'dòng 9: đã cộng lại vì hoàn, huỷ' => [[$new, $return], $cancel, 'ignored', 'returned'];
         yield 'dòng 12: huỷ trước khi tạo, hoàn khi chưa có lượt tạo' => [[$cancel], $return, 'ignored', null];
         yield 'dòng 12: huỷ trước khi tạo, hoàn sau lượt tạo' => [[$cancel, $new], $return, 'ignored', 'cancelled'];
     }
