@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Order;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -293,5 +294,81 @@ class ImportOrdersTest extends TestCase
 
         $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
         $this->assertSame(0, Order::count());
+    }
+
+    /** AC-08: tồn, trạng thái của từng đơn và danh sách dưới mức tối thiểu giữ nguyên sau lần nạp thứ hai. */
+    public function test_importing_again_keeps_stock_every_status_and_the_low_stock_list(): void
+    {
+        DB::table('inventory')->update(['min_qty' => 1]);
+        $this->files([
+            $this->shopee('HUY', '2026-12-01 08:00'), $this->shopee('HUY', '2026-12-01 08:30', 'CANCELLED'),
+            $this->shopee('BAN', '2026-12-01 09:00'),
+            $this->shopee('THIEU', '2026-12-01 10:00'),
+        ]);
+
+        foreach (['lần 1', 'lần 2'] as $time) {
+            $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+
+            $this->assertSame(0, DB::table('inventory')->value('qty'), $time);
+            $this->assertSame(
+                ['BAN' => 'accepted', 'HUY' => 'cancelled', 'THIEU' => 'rejected'],
+                Order::orderBy('external_id')->pluck('status', 'external_id')->all(), $time,
+            );
+            $this->assertSame([['A', 'HN']], DB::table('low_stock')->get()->map(fn ($r) => [$r->sku, $r->warehouse])->all(), $time);
+        }
+    }
+
+    /** AC-09: Shopee gửi 02:00 UTC, TikTok gửi +07:00, website không ghi múi giờ. */
+    public function test_orders_page_shows_vietnam_time_for_every_channel(): void
+    {
+        $shopee = $this->shopee('DON-S', '2026-12-01 09:00');
+        $shopee['update_time'] = gmmktime(2, 0, 0, 12, 1, 2026);
+        $this->files([$shopee], [$this->tiktok('DON-T', '2026-12-01 13:05')], [$this->web('DON-W', '2026-12-01 15:52')]);
+        $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+
+        $this->actingAs(User::factory()->create())->get('/don-hang')->assertSeeInOrder([
+            '01/12/2026 15:52', 'DON-W', '01/12/2026 13:05', 'DON-T', '01/12/2026 09:00', 'DON-S',
+        ]);
+    }
+
+    /** AC-10: đơn chưa hiển thị khi mới có lượt huỷ/hoàn; có lượt tạo thì hiện là Đã huỷ hoặc Đã hoàn. */
+    public function test_order_closed_before_creation_is_shown_as_cancelled_or_returned(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        foreach (['CANCELLED' => '<span class="status cancelled">Đã huỷ</span>', 'TO_RETURN' => '<span class="status returned">Đã hoàn</span>'] as $status => $shown) {
+            $this->files([$this->shopee("DON-{$status}", '2026-12-01 08:00', $status)]);
+            $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+            $this->get("/don-hang?q=DON-{$status}")->assertDontSee('<td class="code">', false);
+
+            $this->files([$this->shopee("DON-{$status}", '2026-12-01 09:00')]);
+            $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+            $this->get("/don-hang?q=DON-{$status}")->assertSeeInOrder(["<td class=\"code\">DON-{$status}", $shown], false);
+        }
+        $this->assertSame(1, DB::table('inventory')->value('qty'));
+    }
+
+    /** AC-13: huỷ hoặc hoàn vào ngày khác làm giảm doanh thu của ngày tạo đơn, không đụng tới ngày huỷ/hoàn. */
+    public function test_closing_an_order_later_lowers_revenue_of_the_day_it_was_placed(): void
+    {
+        DB::table('inventory')->update(['qty' => 10]);
+        $revenue = fn () => DB::table('revenue_daily')->where('channel', 'shopee')->orderBy('day')->pluck('revenue', 'day')->all();
+
+        foreach (['CANCELLED', 'TO_RETURN'] as $i => $status) {
+            [$placed, $closed] = [['2026-12-01', '2026-12-02'], ['2026-12-03', '2026-12-04']][$i];
+            $this->files([
+                $this->shopee("GIU-{$i}", "{$placed} 08:00"), $this->shopee("DONG-{$i}", "{$placed} 09:00"),
+                $this->shopee("KHAC-{$i}", "{$closed} 08:00"),
+            ]);
+            $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+            $before = $revenue();
+            $this->assertSame([200, 100], [$before[$placed], $before[$closed]]);
+
+            $this->files([$this->shopee("DONG-{$i}", "{$closed} 10:00", $status)]);
+            $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
+
+            $after = $revenue();
+            $this->assertSame([200 - 100, 100], [$after[$placed], $after[$closed]]);
+        }
     }
 }

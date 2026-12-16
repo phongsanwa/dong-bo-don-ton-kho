@@ -7,7 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
-| Lần chạy mới nhất (16/12/2026) | 159 test: **159 đạt**, thêm B26, B27, thêm C08 đến C14, D05, E06 đến E11, F11, G04, G05, H01 đến H07 |
+| Lần chạy mới nhất (16/12/2026) | 172 test: **172 đạt**, thêm B26 đến B30, thêm C08 đến C18, D05, E06 đến E11, F11, G04, G05, H01 đến H07 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -48,7 +48,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | A12 | Website: ngày 31/02, tháng 13, giờ 25 | Báo lỗi | 3 | V3 |
 | A13 | TikTok: ngày 31/02, thiếu múi giờ | Báo lỗi | 2 | V3 |
 
-### 2.2. Quy tắc trừ và cộng tồn: `OrderProcessorTest` (27 test)
+### 2.2. Quy tắc trừ và cộng tồn: `OrderProcessorTest` (36 test)
 
 | Mã | Case | Kết quả mong đợi |
 |---|---|---|
@@ -79,8 +79,11 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | B25 | Tồn tăng lại sau khi huỷ | Hết cảnh báo |
 | B26 | Huỷ, hoàn tới trước; sau đó tạo, tạo lại, huỷ lại | Đơn đã huỷ, tồn không đổi lần nào |
 | B27 | Huỷ tới trước ở Shopee, đơn cùng mã ở website | Đơn website vẫn được nhận |
+| B28 | Đơn hai mã, đủ tồn (AC-01) | Mỗi mã giảm đúng số lượng của dòng đó |
+| B29 | Lượt huỷ/hoàn ghi kho khác kho lúc tạo (AC-04, AS-06) | Cộng lại vào kho đã trừ |
+| B30 | 7 trường hợp giữ nguyên trạng thái: dòng 6, 7, 8, 12 của Bảng chuyển trạng thái trong SRS | Trạng thái và tồn không đổi, nhật ký có lý do |
 
-### 2.3. Lệnh nạp đơn: `ImportOrdersTest` (14 test)
+### 2.3. Lệnh nạp đơn: `ImportOrdersTest` (18 test)
 
 | Mã | Case | Kết quả mong đợi | Ghi chú |
 |---|---|---|---|
@@ -98,6 +101,10 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | C12 | Danh sách file thiếu kênh, trùng kênh hoặc tên lạ | Không xử lý đơn nào | |
 | C13 | Huỷ có giờ sớm hơn lượt tạo, cùng một lần nạp | Đơn đã huỷ, không trừ tồn, không tính doanh thu | V6 |
 | C14 | Hoàn được nạp trước, lượt tạo tới ở lần nạp sau | Đơn đã hoàn, không trừ tồn, không tính doanh thu | V6 |
+| C15 | Nạp lại 3 đơn: đã nhận, đã huỷ, bị từ chối (AC-08) | Tồn, trạng thái từng đơn, danh sách tồn thấp không đổi | |
+| C16 | Trang đơn hàng với đơn của 3 kênh (AC-09) | Hiện đúng giờ Việt Nam | |
+| C17 | Huỷ/hoàn tới trước, xem trên trang đơn hàng (AC-10) | Chưa hiện khi chưa có lượt tạo; sau đó là Đã huỷ hoặc Đã hoàn | |
+| C18 | Huỷ/hoàn vào ngày khác ngày đặt (AC-13) | Doanh thu ngày đặt giảm, ngày huỷ/hoàn không đổi | |
 
 ### 2.4. Nạp tồn đầu kỳ: `SeederTest` (5 test)
 

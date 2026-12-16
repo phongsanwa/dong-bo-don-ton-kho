@@ -11,6 +11,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class OrderProcessorTest extends TestCase
@@ -313,5 +314,65 @@ class OrderProcessorTest extends TestCase
 
         $this->send(EventType::Cancelled, ['A' => 6]);
         $this->assertDatabaseCount('low_stock', 0);
+    }
+
+    /** AC-01: tồn của từng dòng trong đơn đều giảm đúng số lượng. */
+    public function test_every_line_of_an_accepted_order_takes_its_own_quantity(): void
+    {
+        $this->send(EventType::New, ['A' => 3, 'B' => 1]);
+
+        $this->assertSame(7, $this->qty('A')); // 10 - 3
+        $this->assertSame(0, $this->qty('B')); // 1 - 1
+        $this->assertSame('accepted', Order::sole()->status);
+    }
+
+    /** AC-04, AS-06: lượt huỷ/hoàn ghi kho HCM, nhưng đơn đã trừ ở HN nên phải cộng lại vào HN. */
+    public function test_restock_goes_to_the_warehouse_the_stock_was_taken_from(): void
+    {
+        foreach ([EventType::Cancelled, EventType::Returned] as $type) {
+            $this->send(EventType::New, ['A' => 3], $type->value);
+            $this->assertSame(7, $this->qty('A'));
+
+            app(OrderProcessor::class)->process(new OrderEvent(
+                'web', $type->value, $type, 'HCM', CarbonImmutable::parse('2026-12-02 09:00'), [['sku' => 'A', 'qty' => 3, 'price' => 100]], [],
+            ));
+
+            $this->assertSame(10, $this->qty('A'));
+            $this->assertSame(10, $this->qty('A', 'HCM'));
+            $this->assertDatabaseHas('orders', ['external_id' => $type->value, 'status' => $type->value]);
+        }
+    }
+
+    /** @return iterable<string, array{0: list<EventType>, 1: EventType, 2: string, 3: ?string}> các lượt trước, lượt đang xét, ghi nhận, trạng thái đơn */
+    public static function transitionsThatKeepTheState(): iterable
+    {
+        [$new, $cancel, $return] = [EventType::New, EventType::Cancelled, EventType::Returned];
+
+        yield 'dòng 6: bị từ chối, tạo' => [[$new], $new, 'duplicate', 'rejected'];
+        yield 'dòng 7: bị từ chối, huỷ' => [[$new], $cancel, 'ignored', 'rejected'];
+        yield 'dòng 7: bị từ chối, hoàn' => [[$new], $return, 'ignored', 'rejected'];
+        yield 'dòng 8: đã cộng lại vì huỷ, tạo' => [[$new, $cancel], $new, 'duplicate', 'cancelled'];
+        yield 'dòng 8: đã cộng lại vì hoàn, tạo' => [[$new, $return], $new, 'duplicate', 'returned'];
+        yield 'dòng 12: huỷ trước khi tạo, hoàn khi chưa có lượt tạo' => [[$cancel], $return, 'ignored', null];
+        yield 'dòng 12: huỷ trước khi tạo, hoàn sau lượt tạo' => [[$cancel, $new], $return, 'ignored', 'cancelled'];
+    }
+
+    /** Bảng chuyển trạng thái: giữ nguyên trạng thái, tồn không đổi, ghi nhật ký có lý do. */
+    #[DataProvider('transitionsThatKeepTheState')]
+    public function test_event_that_keeps_the_state_is_logged_with_a_reason(array $before, EventType $event, string $result, ?string $status): void
+    {
+        // Đơn bị từ chối cần B × 2 trong khi chỉ còn 1; các trường hợp khác mua A × 3.
+        $items = $status === 'rejected' ? ['B' => 2] : ['A' => 3];
+        foreach ($before as $type) {
+            $this->send($type, $items);
+        }
+
+        $this->send($event, $items);
+
+        $log = DB::table('import_log')->orderByDesc('id')->first();
+        $this->assertSame($result, $log->result);
+        $this->assertNotEmpty($log->reason);
+        $this->assertSame($status, Order::first()?->status);
+        $this->assertSame([10, 10, 1], [$this->qty('A'), $this->qty('A', 'HCM'), $this->qty('B')]);
     }
 }
