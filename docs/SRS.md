@@ -4,7 +4,7 @@
 
 | Mục | Nội dung |
 | :---- | :---- |
-| Phiên bản | 1.5 |
+| Phiên bản | 1.6 |
 | Ngày | 16/12/2026 |
 | Trạng thái | Bản nháp, chờ duyệt |
 | Tác giả | Nguyễn Quốc Phong |
@@ -23,6 +23,7 @@ Tài liệu này mô tả hệ thống phải làm gì. Cách hiện thực (c�
 | 1.3 | 16/12/2026 | Sửa câu chữ FR-06, FR-07, FR-08, AC-01, AC-02 cho khớp AS-04 và bảng chuyển trạng thái. Hành vi của hệ thống không đổi. |
 | 1.4 | 16/12/2026 | Khôi phục dòng 1.0 và mô tả của 1.1 trong Lịch sử thay đổi; thêm AC-11, AC-12, AC-13 cho FR-05, FR-17, FR-18; ma trận truy vết thêm cột Tiêu chí nghiệm thu, dòng NFR-09 và lý do không có IF-02, IF-03, NFR-04, NFR-11; ghi rõ hai chương trình đối chiếu không mô phỏng AS-04. Hành vi của hệ thống không đổi. |
 | 1.5 | 16/12/2026 | Cập nhật ma trận truy vết theo các test mới cho AC-01, AC-04, AC-08, AC-09, AC-10, AC-13 và dòng 6, 7, 8, 12 của Bảng chuyển trạng thái. Yêu cầu và hành vi của hệ thống không đổi. |
+| 1.6 | 16/12/2026 | Ghi kết quả đo NFR-03 và thử NFR-08 trên Render vào ma trận truy vết. Yêu cầu và hành vi của hệ thống không đổi. |
 
 # Mục đích và phạm vi
 
@@ -296,11 +297,11 @@ Trạng thái: đã đối chiếu với mã nguồn và bộ test ngày 16/12/2
 | IF-05 | AC-05, AC-10 | OrderProcessor::handleNew, handleClose | OrderProcessorTest: test_events_after_an_early_cancel_never_move_stock, test_new_order_sent_again_after_cancel_does_not_take_stock, test_event_that_keeps_the_state_is_logged_with_a_reason; ImportOrdersTest: test_order_returned_in_an_earlier_import_takes_no_stock, test_order_closed_before_creation_is_shown_as_cancelled_or_returned |
 | NFR-01 | AC-09 | ChannelAdapter::TIMEZONE, cột timestamptz, config/app.php | ChannelAdapterTest: test_three_channels_become_the_same_event; ImportOrdersTest: test_orders_page_shows_vietnam_time_for_every_channel; đã đối chiếu 3 đơn mẫu ở bảng Kết quả mong đợi trong cơ sở dữ liệu |
 | NFR-02 | — | ImportOrders | Đo tay ngày 16/12/2026: 1,7–2,8 giây với PostgreSQL trên cùng máy, đạt. Nạp từ Việt Nam lên Supabase châu Âu nằm ngoài điều kiện đo |
-| NFR-03 | — | DashboardController, chỉ mục cơ sở dữ liệu | Đo tay: 5 trang dưới 1 giây trên máy; trang đăng nhập trên Render khoảng 1 giây khi đang chạy. Chưa đo 5 trang còn lại trên Render |
+| NFR-03 | — | DashboardController, chỉ mục cơ sở dữ liệu | Đo tay ngày 16/12/2026 trên Render khi đang chạy, từ Việt Nam, DevTools tắt cache, mỗi trang một lần, thời gian Load: tồn kho 1,28 giây; đơn hàng 1,52; đơn bị từ chối 1,56; cảnh báo 1,45; doanh thu 2,04, đạt. Trang đăng nhập khoảng 1 giây. Trên máy: 5 trang dưới 1 giây |
 | NFR-05 | AC-11 | ImportOrders::handle | ImportOrdersTest: test_bad_entries_are_logged_and_the_rest_still_runs. Chỉ áp dụng cho lỗi dữ liệu; lỗi cơ sở dữ liệu làm dừng lượt nạp, nạp lại thì an toàn theo BR-07 |
 | NFR-06 | — | .gitignore, .env.example, model User, HTTPS của Render | SeederTest: test_demo_user_is_created_once_with_a_hashed_password; Tay: quét lịch sử git chỉ thấy giá trị mẫu trong .env.example; http tự chuyển sang https |
 | NFR-07 | — | Chưa làm ở bản này | Không áp dụng; xem Phạm vi cho bản production |
-| NFR-08 | — | config/session.php (phiên lưu trong cơ sở dữ liệu), Dockerfile | Đọc cấu hình; chưa thử khởi động lại máy chủ khi đang đăng nhập |
+| NFR-08 | — | config/session.php (phiên lưu trong cơ sở dữ liệu), Dockerfile | Đọc cấu hình; Tay ngày 16/12/2026 trên Render: khởi động lại service khi đang đăng nhập, tải lại trang tồn kho vẫn vào được, không phải đăng nhập lại, đạt |
 | NFR-09 | — | README, phần mở đầu | Tay: README ghi máy chủ miễn phí ngủ khi không có người dùng, lần mở đầu có thể chờ khoảng một phút |
 | NFR-10 | — | phpunit.xml (cơ sở dữ liệu dong_bo_test trên máy) | Đọc cấu hình; toàn bộ test chạy trên cơ sở dữ liệu này |
 
