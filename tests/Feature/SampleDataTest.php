@@ -93,6 +93,18 @@ class SampleDataTest extends TestCase
         $this->assertSame(0, DB::table('stock_movements')->whereIn('order_id', $orders->pluck('id'))->count());
     }
 
+    /** Cả 250 lượt gửi, kể cả 12 bản trùng, được lưu đủ nội dung như trong 3 file. */
+    public function test_original_content_of_every_event_is_kept(): void
+    {
+        foreach (['shopee', 'tiktok', 'web'] as $channel) {
+            $sent = json_decode(file_get_contents(database_path("data/don_{$channel}.json")), true);
+            $saved = DB::table('import_log')->where('channel', $channel)->pluck('raw')->map(fn ($raw) => json_decode($raw, true));
+
+            $this->assertSame(self::comparable($sent), self::comparable($saved), $channel);
+        }
+        $this->assertSame(250, DB::table('import_log')->count());
+    }
+
     /** Bản gửi trùng cách bản đầu từ 1 phút (261200026SPX) đến 30 phút (WEB-0002). */
     public function test_orders_sent_twice_take_stock_once(): void
     {

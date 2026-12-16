@@ -7,7 +7,7 @@
 | Lệnh chạy | `php artisan test` |
 | Lần chạy đầu | 123 test: 104 đạt, **19 không đạt** |
 | Sau khi sửa | 126 test: **126 đạt**, 0 không đạt |
-| Lần chạy mới nhất (16/12/2026) | 158 test: **158 đạt**, thêm B26, B27, thêm C08 đến C14, D05, E06 đến E10, F11, G04, G05, H01 đến H07 |
+| Lần chạy mới nhất (16/12/2026) | 159 test: **159 đạt**, thêm B26, B27, thêm C08 đến C14, D05, E06 đến E11, F11, G04, G05, H01 đến H07 |
 
 19 test không đạt đều do lỗi trong mã nguồn, đã sửa và chạy lại. Ba test thêm ở lần
 sau kiểm tra một lỗi nữa tìm thấy trong lúc sửa (V5).
@@ -87,7 +87,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | C01 | 3 kênh cùng mua sản phẩm cuối | Kênh đặt sớm nhất được nhận | |
 | C02 | Lượt huỷ nằm trước lượt đặt trong file | Vẫn xử lý theo thời gian | |
 | C03 | 3 kênh trùng thời gian | Theo thứ tự Shopee, TikTok, website | |
-| C04 | File lẫn lượt gửi hỏng | Ghi lỗi, đơn tốt vẫn chạy | V1 |
+| C04 | File lẫn lượt gửi hỏng | Ghi lỗi, giữ nguyên nội dung gốc, đơn tốt vẫn chạy | V1 |
 | C05 | File có ký tự BOM | Đọc được | |
 | C06 | Một file hỏng hoặc sai cấu trúc | Không xử lý đơn nào | |
 | C07 | File rỗng | Chạy bình thường | |
@@ -109,7 +109,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | D04 | Không cấu hình tài khoản demo | Không tạo tài khoản |
 | D05 | Hai file CSV có BOM ở đầu | Cột `ma_sp` đọc đúng, đủ SP001 đến SP020 |
 
-### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (10 test)
+### 2.5. Toàn bộ dữ liệu mẫu: `SampleDataTest` (11 test)
 
 | Mã | Case | Kết quả mong đợi |
 |---|---|---|
@@ -123,6 +123,7 @@ Cột "Ghi chú" đánh dấu case từng gặp vấn đề. Các case còn lạ
 | E08 | 12 đơn gửi trùng, cách nhau từ 1 phút (`261200026SPX`) đến 30 phút (`WEB-0002`) | Mỗi đơn chỉ trừ tồn một lần |
 | E09 | Bản trùng của `5800000046` đến cùng lúc với đơn `5800000047` (17:10) | Bỏ qua bản trùng, vẫn nhận đơn kia |
 | E10 | TikTok gửi giá dạng chuỗi, cả 153 dòng sản phẩm | Đổi sang số, tổng tiền đúng, giá khớp bảng giá |
+| E11 | So nội dung gốc trong `import_log` với 3 file đầu vào | Đủ 250 lượt, giống từng trường và kiểu dữ liệu |
 
 Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải đáp án của công ty.
 
@@ -144,7 +145,7 @@ Số mong đợi lấy từ một bản mô phỏng viết riêng, không phải
 
 ### 2.7. So với `tests/expected.json`: `GoldenTest` (14 test)
 
-`expected.json` được tính bằng một chương trình Python đọc thẳng file gốc, không lấy từ kết quả
+`expected.json` được tính bằng `verification/make_expected.py`, đọc thẳng file gốc, không lấy từ kết quả
 của dự án và không phải đáp án của công ty.
 
 | Mã | Case | Kết quả mong đợi |
@@ -175,7 +176,7 @@ G01 đến G03 làm thủ công.
 
 ## 4. Cố tình phá quy tắc (mutation test thủ công)
 
-Phá từng quy tắc trong code, chạy cả 158 test rồi hoàn tác. Mọi lần phá đều bị phát hiện.
+Phá từng quy tắc trong code, chạy cả 158 test lúc đó rồi hoàn tác. Mọi lần phá đều bị phát hiện.
 
 | Quy tắc bị phá | Cách phá | Test đỏ | Nhóm test đỏ |
 |---|---|---:|---|

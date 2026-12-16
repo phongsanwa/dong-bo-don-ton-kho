@@ -163,19 +163,24 @@ class ImportOrdersTest extends TestCase
 
     public function test_bad_entries_are_logged_and_the_rest_still_runs(): void
     {
-        $this->files([
+        $sent = [
             'không phải đơn',
             null,
             ['order_sn' => ['x']],
             $this->shopee('LA', '2026-12-01 08:00', 'SHIPPED'),
             $this->shopee('MA-LA', '2026-12-01 08:30', sku: 'KHONG-CO'),
             $this->shopee('TOT', '2026-12-01 09:00'),
-        ]);
+        ];
+        $this->files($sent);
         $this->artisan('orders:import', ['dir' => $this->dir])->assertSuccessful();
 
         $this->assertSame(5, DB::table('import_log')->where('result', 'invalid')->count());
         $this->assertDatabaseHas('import_log', ['external_id' => 'LA', 'reason' => 'trạng thái lạ: "SHIPPED"']);
         $this->assertSame(['TOT'], Order::pluck('external_id')->all());
+        $this->assertSame(
+            self::comparable($sent),
+            self::comparable(DB::table('import_log')->pluck('raw')->map(fn ($raw) => json_decode($raw, true))),
+        );
     }
 
     public function test_unknown_sku_warehouse_and_status_are_logged_for_every_channel(): void
