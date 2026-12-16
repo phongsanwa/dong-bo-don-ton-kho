@@ -6,6 +6,7 @@ Hồ Chí Minh, xem kết quả trên web. Dùng Laravel 12, Blade, PostgreSQL.
 - **Chạy thử:** https://dong-bo-don-ton-kho.onrender.com (tài khoản demo gửi trong email).
   Máy chủ miễn phí ngủ khi không có người dùng, lần mở đầu có thể chờ khoảng một phút.
 - **Đặc tả yêu cầu (SRS):** [docs/SRS.md](docs/SRS.md), [bản soạn thảo trên Google Docs](https://docs.google.com/document/d/1iEyXgSkZpW2-ykdB5k50w0Il9cKkxkTAdEhCUh0uNL8/edit)
+- **Thiết kế kỹ thuật:** [docs/DESIGN.md](docs/DESIGN.md)
 
 ## Cách chạy
 
